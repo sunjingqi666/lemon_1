@@ -39,19 +39,18 @@
   /*  背景音乐与音效。
       ------------------------------------------------------------------
       关于《把回忆拼好给你》：
-      这首歌有版权，我不能替你从网上抓 MP3 放进公开仓库。
-      把你自己有使用权的音频文件放到 index.html 同一目录，命名为 bgm.mp3，
-      然后把这行改成 'bgm.mp3' 即可。当前先留空，使用下面内置的现场合成
-      背景音乐；内置音乐和所有音效都不依赖任何外部音频文件。
+      这份音频由你提供，文件名为 bgm.mp3，和 index.html 放在同一目录。
+      如果以后把 bgm.mp3 删掉，页面会自动回退到下面内置的现场合成音乐，
+      不会变成没有声音。
       ------------------------------------------------------------------
-      CUSTOM_BGM_URL：留空 = 内置音乐；填 'bgm.mp3' = 使用上传的歌曲。
+      CUSTOM_BGM_URL：当前使用 'bgm.mp3'；留空 = 内置音乐。
       MUSIC_VOLUME：内置背景音乐音量，建议 0.18 ~ 0.32。
       CUSTOM_BGM_VOLUME：bgm.mp3 的音量（0 ~ 1）。
       SFX_VOLUME：烟花、许愿音效总线音量，建议 0.35 ~ 0.55。
   */
-  var CUSTOM_BGM_URL = '';
+  var CUSTOM_BGM_URL = 'bgm.mp3';
   var MUSIC_VOLUME = 0.25;
-  var CUSTOM_BGM_VOLUME = 0.32;
+  var CUSTOM_BGM_VOLUME = 0.30;
   var SFX_VOLUME = 0.45;
 
   /*  大烟花（柠檬 + 雪人同框）从升空到落幕的时长，单位秒。 */
@@ -116,6 +115,7 @@
                  /(?:^|[?&])test=1(?:&|$)/.test(window.location.search);
   var timeReached = Date.now() >= TARGET.time;
   var unlocked = testMode || timeReached;
+  var countdownDispersed = timeReached;
 
   /* 页面一打开时，如果已经过了零点（或者测试模式），自动首场要不要排队。 */
   var autoShowPending =
@@ -2362,6 +2362,88 @@
     }
   }
 
+  /* 倒计时归零时，从数字所在的位置散开的一小团金粉与云絮。
+     只负责视觉；烟花的起爆由 startBigShow 同时进行，不会被它挡住。 */
+  function spawnCountdownDust(rects) {
+    if (!rects || !rects.length) return;
+    var i, j;
+    for (i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      var cx = r.x + r.w / 2;
+      var cy = r.y + r.h / 2;
+      var n = 18;
+      for (j = 0; j < n; j++) {
+        var gold = Math.random() < 0.72;
+        sparks.push({
+          mode: 0,
+          x: cx + rand(-1, 1) * r.w * 0.34,
+          y: cy + rand(-1, 1) * r.h * 0.30,
+          px: cx, py: cy,
+          vx: rand(-1.7, 1.7),
+          vy: rand(-2.4, -0.3),
+          life: 1,
+          decay: 0.014 + Math.random() * 0.010,
+          size: Math.max(1.1, H * 0.0023) * rand(0.65, 1.2),
+          hue: gold ? 45 + rand(-8, 10) : 208 + rand(-8, 8),
+          sat: gold ? 90 + Math.random() * 10 : 28,
+          light: gold ? 78 + Math.random() * 14 : 95,
+          grav: -0.004,
+          twinkle: Math.random() < 0.32,
+          twSpeed: 12 + Math.random() * 12,
+          twPhase: Math.random() * TAU
+        });
+      }
+      /* 一小团轻得像云的白色光雾 */
+      for (j = 0; j < 8; j++) {
+        sparks.push({
+          mode: 0,
+          x: cx + rand(-1, 1) * r.w * 0.30,
+          y: cy + rand(-1, 1) * r.h * 0.25,
+          px: cx, py: cy,
+          vx: rand(-0.8, 0.8),
+          vy: rand(-1.2, -0.2),
+          life: 1,
+          decay: 0.010 + Math.random() * 0.008,
+          size: Math.max(2.4, H * 0.0046) * rand(0.65, 1.15),
+          hue: 212, sat: 14,
+          light: 96,
+          grav: -0.006
+        });
+      }
+    }
+    /* 中间一点连接它们的薄云 */
+    var minX = rects[0].x, maxX = rects[0].x + rects[0].w;
+    var minY = rects[0].y, maxY = rects[0].y + rects[0].h;
+    for (i = 1; i < rects.length; i++) {
+      minX = Math.min(minX, rects[i].x);
+      maxX = Math.max(maxX, rects[i].x + rects[i].w);
+      minY = Math.min(minY, rects[i].y);
+      maxY = Math.max(maxY, rects[i].y + rects[i].h);
+    }
+    var ccx = (minX + maxX) / 2;
+    var ccy = (minY + maxY) / 2;
+    for (j = 0; j < 18; j++) {
+      sparks.push({
+        mode: 0,
+        x: ccx + rand(-1, 1) * (maxX - minX) * 0.40,
+        y: ccy + rand(-1, 1) * (maxY - minY) * 0.65,
+        px: ccx, py: ccy,
+        vx: rand(-2.0, 2.0),
+        vy: rand(-2.6, -0.1),
+        life: 1,
+        decay: 0.013 + Math.random() * 0.010,
+        size: Math.max(1.1, H * 0.0024) * rand(0.7, 1.3),
+        hue: 46 + rand(-6, 8),
+        sat: 70 + Math.random() * 30,
+        light: 82 + Math.random() * 12,
+        grav: -0.003,
+        twinkle: Math.random() < 0.3,
+        twSpeed: 10 + Math.random() * 10,
+        twPhase: Math.random() * TAU
+      });
+    }
+  }
+
   /* 粒子更新：mode 0 受重力和空气阻力，mode 1 朝目标点聚拢。
      深色五官不参与加色混合，而是收集到 inkList 里用普通混合画，
      这样雪人和柠檬的眼睛、嘴、扣子才真的看得见。 */
@@ -3515,7 +3597,8 @@
     show.token++;
 
     if (hudHiddenByShow) {
-      dom.hud.classList.remove('hide');
+      /* 零点之后倒计时已经散开了，不再把它重新显示出来。 */
+      if (!countdownDispersed) dom.hud.classList.remove('hide');
       hudHiddenByShow = false;
     }
     nextAuto = elapsed + 0.9;
@@ -3796,6 +3879,33 @@
     refreshControls();
   }
 
+  /* 倒计时归零：数字和文字像云、烟花一样散开。
+     它只做一次，不等待、不阻塞；大烟花会在同一时刻开始升空。 */
+  function dissolveCountdown() {
+    if (countdownDispersed) return;
+    countdownDispersed = true;
+
+    var visible = entered && !dom.hud.classList.contains('hide');
+    if (visible) {
+      var rects = [];
+      var nums = dom.hud.querySelectorAll('.num');
+      for (var i = 0; i < nums.length; i++) {
+        var r = nums[i].getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+        }
+      }
+      if (typeof spawnCountdownDust === 'function') spawnCountdownDust(rects);
+      dom.hud.classList.add('dissolve');
+      setTimeout(function () {
+        dom.hud.classList.remove('dissolve');
+        dom.hud.classList.add('hide');
+      }, 1280);
+    } else {
+      dom.hud.classList.add('hide');
+    }
+  }
+
   function handleTimeReached() {
     if (timeReached) return;
     timeReached = true;
@@ -3805,21 +3915,25 @@
       unlocked = true;
       autoShowPending = AUTO_BIG_SHOW_ON_UNLOCK;
       applyUnlockedUI();
-      if (entered) {
-        Sound.unlockChime();
-      }
-      if (autoShowPending) {
-        armAutoShow(1100);
-      } else if (entered) {
-        setTimeout(maybeShowHint, 900);
-      }
     } else {
-      /* 测试模式：倒计时归零时只更新抬头，不打断手头的测试。 */
-      if (testMode && AUTO_BIG_SHOW_IN_TEST_MODE && !autoShowPending) {
+      /* 测试模式：倒计时真的走到了零点，也同样散开；功能本来就开着。 */
+      if (testMode && AUTO_BIG_SHOW_IN_TEST_MODE) {
         autoShowPending = true;
-        armAutoShow(500);
       }
-      if (entered) Sound.unlockChime();
+    }
+
+    dissolveCountdown();
+    if (entered) Sound.unlockChime();
+
+    /* 不等倒计时退场：大烟花在归零的这一刻立刻开始升空。 */
+    if (autoShowPending) {
+      if (entered && !anyOverlayOpen() && !isPublicBusy()) {
+        startBigShow('auto');
+      } else {
+        armAutoShow(180);
+      }
+    } else if (entered) {
+      setTimeout(maybeShowHint, 900);
     }
 
     refreshControls();
@@ -4198,6 +4312,7 @@
       dom.body.classList.add('is-locked');
       dom.body.classList.remove('is-unlocked');
     }
+    if (countdownDispersed) dom.hud.classList.add('hide');
 
     dom.eyebrow.textContent = timeReached
       ? '元旦快乐'

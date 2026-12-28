@@ -272,32 +272,85 @@ body.is-unlocked .lock-pill {
   visibility: hidden;
 }
 
+/* 倒计时归零：数字像云和烟花一样散开，不挡住天上的烟花。
+   真正的粒子从数字位置炸开；这里负责把 DOM 文字向外、向上晕开。 */
+.hud.dissolve .countdown .unit {
+  animation: countdownDrift 1.16s cubic-bezier(0.2, 0.72, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+  --dx: 0px;
+  --dy: 0px;
+  --rot: 0deg;
+}
+.hud.dissolve .countdown .unit:nth-child(1) {
+  --dx: -34px; --dy: -28px; --rot: -8deg;
+}
+.hud.dissolve .countdown .unit:nth-child(2) {
+  --dx: -11px; --dy: -46px; --rot: 5deg;
+}
+.hud.dissolve .countdown .unit:nth-child(3) {
+  --dx: 13px; --dy: -42px; --rot: -5deg;
+}
+.hud.dissolve .countdown .unit:nth-child(4) {
+  --dx: 36px; --dy: -24px; --rot: 8deg;
+}
+.hud.dissolve .eyebrow,
+.hud.dissolve .sub {
+  animation: countdownDriftSoft 0.9s ease forwards;
+}
+@keyframes countdownDrift {
+  0% { opacity: 1; filter: blur(0); transform: translate(0, 0) scale(1) rotate(0); }
+  38% { opacity: 1; filter: blur(0); transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * 0.42)) scale(1.05) rotate(calc(var(--rot) * 0.4)); }
+  100% { opacity: 0; filter: blur(11px); transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot)); }
+}
+@keyframes countdownDriftSoft {
+  0% { opacity: 1; filter: blur(0); transform: translateY(0); }
+  100% { opacity: 0; filter: blur(7px); transform: translateY(-12px); }
+}
+
 /* ============================================================
    底部互动栏
    ============================================================ */
 .bottom-dock {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: 50%;
   bottom: max(16px, var(--safe-bottom));
   z-index: 6;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  gap: 44px;
+  gap: 0;
+  padding: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(17, 22, 38, 0.62), rgba(5, 8, 16, 0.78));
+  border: 1px solid rgba(255, 226, 180, 0.14);
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 34px rgba(255, 170, 80, 0.035);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(18px);
+  transform: translate(-50%, 18px);
   transition:
     opacity 0.55s ease,
     transform 0.65s cubic-bezier(0.22, 1.28, 0.36, 1),
     visibility 0s linear 0.55s;
 }
+/* 玻璃胶囊上缘的一道很轻的月光 */
+.bottom-dock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), transparent 40%);
+}
 body.is-unlocked .bottom-dock {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
   transition:
     opacity 0.55s ease,
     transform 0.65s cubic-bezier(0.22, 1.28, 0.36, 1),
@@ -305,93 +358,94 @@ body.is-unlocked .bottom-dock {
 }
 .dock-item {
   position: relative;
+  z-index: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 7px;
-  padding: 0;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(230, 236, 250, 0.86);
   pointer-events: auto;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
 }
-.dock-item:active { transform: scale(0.94); }
+.dock-item:active { transform: scale(0.97); }
 .dock-item.is-busy { opacity: 0.42; }
 .dock-label {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-indent: 0.18em;
-  color: rgba(255, 221, 166, 0.52);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  order: 2;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: inherit;
+  text-shadow: none;
   white-space: nowrap;
 }
 .dock-ring {
-  position: relative;
-  border-radius: 50%;
+  order: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffe9b8;
-  transition: transform 0.18s ease;
+  width: auto;
+  height: auto;
+  padding: 0;
+  color: inherit;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: none;
 }
-.dock-item:active .dock-ring { transform: scale(0.9); }
-.mini-btn .dock-ring {
-  width: 46px;
-  height: 46px;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 238, 190, 0.42), rgba(120, 78, 26, 0.55) 70%, rgba(52, 30, 8, 0.72));
-  box-shadow:
-    0 0 0 1px rgba(255, 214, 150, 0.50),
-    0 0 14px rgba(255, 170, 70, 0.30),
-    inset 0 1px 3px rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  animation: miniIn 0.7s ease 0.5s both;
-}
-.mini-btn .dock-ring svg {
-  width: 23px;
-  height: 23px;
+.dock-ring svg {
+  width: 17px;
+  height: 17px;
   display: block;
 }
-@keyframes miniIn { from { opacity: 0; } to { opacity: 1; } }
-.showcase-btn .dock-ring {
-  width: 64px;
-  height: 64px;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 244, 200, 0.98), rgba(255, 188, 86, 0.95) 42%, rgba(186, 86, 22, 0.98) 100%);
+.showcase-btn {
+  color: #ffe5ad;
+  background: linear-gradient(180deg, rgba(255, 241, 205, 0.15), rgba(255, 177, 80, 0.06));
+  border-color: rgba(255, 222, 165, 0.34);
   box-shadow:
-    0 0 0 1px rgba(255, 226, 160, 0.72),
-    0 0 16px rgba(255, 176, 72, 0.62),
-    0 0 42px rgba(255, 112, 28, 0.32),
-    inset 0 2px 5px rgba(255, 255, 255, 0.40),
-    inset 0 -5px 10px rgba(110, 38, 0, 0.46);
-}
-.showcase-btn .dock-ring::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 214, 140, 0.50);
-  animation: showcasePulse 2.4s ease-out infinite;
-  pointer-events: none;
-}
-.showcase-btn .dock-ring::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0) 55%);
-  pointer-events: none;
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 26px rgba(255, 160, 60, 0.12);
 }
 .showcase-btn .dock-ring svg {
-  position: relative;
-  z-index: 1;
-  width: 33px;
-  height: 33px;
-  display: block;
-  filter: drop-shadow(0 1px 3px rgba(80, 26, 0, 0.5));
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 0 7px rgba(255, 185, 90, 0.62));
+  animation: starBreath 4.2s ease-in-out infinite;
 }
-@keyframes showcasePulse {
-  0% { transform: scale(0.92); opacity: 0.85; }
-  100% { transform: scale(1.32); opacity: 0; }
+.showcase-btn .dock-label { color: rgba(255, 233, 190, 0.96); }
+/* 两个按钮之间一根不必言说的细线 */
+.showcase-btn::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 28%;
+  width: 1px;
+  height: 44%;
+  background: linear-gradient(180deg, transparent, rgba(255, 225, 170, 0.20), transparent);
+  pointer-events: none;
+}
+.mini-btn { color: rgba(201, 217, 247, 0.78); }
+.mini-btn .dock-label { color: rgba(202, 218, 247, 0.78); font-weight: 500; }
+.mini-btn .dock-ring svg { opacity: 0.88; }
+.bottom-dock .dock-item + .dock-item { margin-left: 2px; }
+@keyframes starBreath {
+  0%, 100% { opacity: 0.78; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 /* ============================================================
    提示 / Toast
@@ -399,7 +453,7 @@ body.is-unlocked .bottom-dock {
 .hint {
   position: fixed;
   left: 50%;
-  bottom: calc(max(16px, var(--safe-bottom)) + 108px);
+  bottom: calc(max(16px, var(--safe-bottom)) + 88px);
   z-index: 7;
   width: max-content;
   max-width: 86vw;
@@ -422,7 +476,7 @@ body.is-unlocked .bottom-dock {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(max(16px, var(--safe-bottom)) + 158px);
+  bottom: calc(max(16px, var(--safe-bottom)) + 134px);
   z-index: 50;
   max-width: 82vw;
   padding: 9px 16px;
@@ -747,8 +801,8 @@ body.is-unlocked .bottom-dock {
   .curtain-line { margin: 16px auto; }
   .curtain-note { margin-top: 14px; }
   .bottom-dock { bottom: max(8px, var(--safe-bottom)); }
-  .hint { bottom: calc(max(8px, var(--safe-bottom)) + 98px); }
-  .toast { bottom: calc(max(8px, var(--safe-bottom)) + 140px); }
+  .hint { bottom: calc(max(8px, var(--safe-bottom)) + 76px); }
+  .toast { bottom: calc(max(8px, var(--safe-bottom)) + 118px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
