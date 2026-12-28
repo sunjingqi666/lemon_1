@@ -9,7 +9,7 @@
       0 = 立刻解锁，全部功能都可以直接用（做效果、录屏、测试时用）
       1 = 必须等到 GIFT_YEAR 年 1 月 1 日 00:00（北京时间）才解锁全部功能
       说明：设为 0 时页面左上角会显示一个小小的「测试模式」提示，
-           提醒你送出前记得改回 1。
+            提醒你送出前记得改回 1。
       另外：正式版（1）也可以在网址后面临时加 ?test=1 进入测试模式，
             用来在 GitHub Pages 上预览，不必改代码；分享时不要带这个参数。
   */
@@ -17,73 +17,45 @@
 
   /*  这份礼物对应的元旦年份。
       例如 2027 年元旦 = 2027 年 1 月 1 日 00:00（北京时间）。
-      以后想再送给别人，只改这里和 LETTER 里的名字即可。
+      以后想再送给别人，只改这里即可。
   */
   var GIFT_YEAR = 2027;
 
-  /*  倒计时真正归零的那一刻，要不要自动点燃引线、放第一场烟花？
+  /*  倒计时归零时，要不要自动放第一场「大烟花」？
       true  = 自动（推荐，收礼的人只需要看着）
-      false = 不自动，等人自己来点。
+      false = 不自动，等人自己点「大烟花」。
   */
-  var AUTO_IGNITE_ON_UNLOCK = true;
+  var AUTO_BIG_SHOW_ON_UNLOCK = true;
 
-  /*  WAIT_FOR_NEW_YEAR = 0 的测试模式下，是否也自动放第一场。
-      建议保持 false，这样一打开就能直接测试火把、信、愿望、切换模式。 */
-  var AUTO_IGNITE_IN_TEST_MODE = false;
+  /*  WAIT_FOR_NEW_YEAR = 0 的测试模式下，是否也自动放第一场大烟花。
+      建议保持 false，这样一打开就能直接测试各种烟花。 */
+  var AUTO_BIG_SHOW_IN_TEST_MODE = false;
 
-  /*  压轴文字与许愿默认值 */
+  /*  压轴文字、许愿文字上限。 */
   var FINALE_TEXT = '元旦快乐';
   var WISH_DEFAULT = '平安喜乐';
   var WISH_MAX = 12;
 
-  /* ============================================================
-     【改信内容：只改下面这个 LETTER】
-     title       —— 信纸最上面的抬头
-     paragraphs  —— 信的正文。数组里每一个字符串就是一段，会自动逐字、
-                    带着打字机效果跳出来。想加一段就加一行，想删就删一行。
-                    段落里可以用中文标点，不需要自己写换行。
-     signoff     —— 落款
-     seal        —— 右下角小印章里的那个字（单字最好看）；不需要就改成 ''
-     ============================================================ */
-  var LETTER = {
-    title: '致 雪人',
-    paragraphs: [
-      '见字如面。',
-      '这一路走来，谢谢你在课间递过来的那半块橡皮，在我不想说话的时候安静地坐在旁边，在每一个普通的早晨对我说“早啊”。',
-      '新的一年，愿你想去的地方都能抵达，想见的人都在身边，想做的事都有回音。愿你被这个世界温柔以待，也永远有勇气去温柔地对待这个世界。',
-      '烟花是我放的，愿望是你许的。剩下的，交给时间。'
-    ],
-    signoff: '—— 柠檬',
-    seal: '柠'
-  };
-
-  /*  打字机速度：每个字之间停顿的毫秒数（越小越快）。
-      标点后面的停顿单独由 TYPE_PUNCT_PAUSE 控制。 */
-  var TYPE_SPEED = 42;
-  var TYPE_PUNCT_PAUSE = 170;
-
-  /*  三个烟花模式。切换按钮会按这个顺序循环。 */
-  var SHOW_MODES = [
-    { key: 'bless', name: '元旦快乐' },
-    { key: 'duo', name: '柠檬与雪人' },
-    { key: 'rain', name: '漫天星雨' }
-  ];
-
-  /*  每个模式从烟花升空到落座后，画面展示的时长（秒）。
-      模式 0 包含文字和角色，所以最长。 */
-  var SHOW_DURATIONS = [6.9, 4.0, 4.4];
-
-  /*  背景音乐与音效（全部用 Web Audio 现场合成，不需要任何音频文件）。
-      CUSTOM_BGM_URL：如果你有一首更喜欢的歌/曲，把它放在同目录，
-                      比如 'bgm.mp3'，填在这里即可换成它；留空则用内置音乐。
-      MUSIC_VOLUME：背景音乐总线音量，建议 0.18 ~ 0.34。
-      SFX_VOLUME：烟花、打字、信件音效总线音量，建议 0.40 ~ 0.65。
-      CUSTOM_BGM_VOLUME：外接音乐的音量（0 ~ 1），内置音乐用 MUSIC_VOLUME。
+  /*  背景音乐与音效。
+      ------------------------------------------------------------------
+      关于《把回忆拼好给你》：
+      这首歌有版权，我不能替你从网上抓 MP3 放进公开仓库。
+      把你自己有使用权的音频文件放到 index.html 同一目录，命名为 bgm.mp3，
+      然后把这行改成 'bgm.mp3' 即可。当前先留空，使用下面内置的现场合成
+      背景音乐；内置音乐和所有音效都不依赖任何外部音频文件。
+      ------------------------------------------------------------------
+      CUSTOM_BGM_URL：留空 = 内置音乐；填 'bgm.mp3' = 使用上传的歌曲。
+      MUSIC_VOLUME：内置背景音乐音量，建议 0.18 ~ 0.32。
+      CUSTOM_BGM_VOLUME：bgm.mp3 的音量（0 ~ 1）。
+      SFX_VOLUME：烟花、许愿音效总线音量，建议 0.35 ~ 0.55。
   */
   var CUSTOM_BGM_URL = '';
-  var MUSIC_VOLUME = 0.27;
-  var CUSTOM_BGM_VOLUME = 0.34;
-  var SFX_VOLUME = 0.50;
+  var MUSIC_VOLUME = 0.25;
+  var CUSTOM_BGM_VOLUME = 0.32;
+  var SFX_VOLUME = 0.45;
+
+  /*  大烟花（柠檬 + 雪人同框）从升空到落幕的时长，单位秒。 */
+  var BIG_SHOW_DURATION = 7.2;
 
   /* ============================================================
      01. 小工具
@@ -121,13 +93,6 @@
     if (typeof Array.from === 'function') return Array.from(String(str));
     return String(str).split('');
   }
-  function clampChars(str, max) {
-    var arr = splitChars(str);
-    return arr.length > max ? arr.slice(0, max).join('') : arr.join('');
-  }
-  function isPunctuation(ch) {
-    return /[，。！？、；：…—,.!?;:]/.test(ch);
-  }
   function toCN(ms) {
     var d = new Date(ms + 8 * 3600 * 1000);
     return {
@@ -136,13 +101,6 @@
     };
   }
   var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
-
-  /* 安卓手机上的轻震动，有就用，没有就算了。 */
-  function vibrate(ms) {
-    try {
-      if (navigator.vibrate) navigator.vibrate(ms);
-    } catch (err) {}
-  }
 
   /* ============================================================
      02. 元旦目标时间
@@ -161,24 +119,22 @@
 
   /* 页面一打开时，如果已经过了零点（或者测试模式），自动首场要不要排队。 */
   var autoShowPending =
-    (WAIT_FOR_NEW_YEAR === 1 && !testMode && unlocked && AUTO_IGNITE_ON_UNLOCK) ||
-    (testMode && AUTO_IGNITE_IN_TEST_MODE);
+    (WAIT_FOR_NEW_YEAR === 1 && !testMode && unlocked && AUTO_BIG_SHOW_ON_UNLOCK) ||
+    (testMode && AUTO_BIG_SHOW_IN_TEST_MODE);
 
   var entered = false;
-  var currentMode = 0;
 
-  /* 全局展示锁：从火焰球/引线开始，到这一场完全落幕。 */
+  /* 全局展示锁：从火球升空到这一场完全落幕。 */
   var show = {
     busy: false,
     token: 0,
     releaseTimer: 0,
-    safetyTimer: 0,
-    mode: 0
+    safetyTimer: 0
   };
 
   var autoPollTimer = 0;
   var hudHiddenByShow = false;
-  var wishPending = false; /* 愿望纸还在飞向烟花筒的那 0.7 秒 */
+  var wishPending = false; /* 愿望纸飞行时，暂不让别的演出抢场 */
 
   /* 页面 DOM 的引用 */
   var dom = {};
@@ -198,7 +154,6 @@
   var rockets = [];
   var sparks = [];
   var inkList = [];
-  var smoke = [];
   var fireballs = [];
   var textSparks = [];
   var textJobs = [];
@@ -217,72 +172,32 @@
     job: null
   };
   var textCache = { key: '', points: null };
-  var giantUntil = 0;
-  var tubeAlpha = 1;
   var finaleFlash = 0;
-  var fuseBurn = {
-    active: false,
-    progress: 0,
-    cx: 0,
-    topY: 0,
-    tubeW: 0,
-    leadLen: 0
-  };
-  var torch = {
-    rx: 0.86, ry: 0, x: 0, y: 0, angle: 0,
-    inited: false, dragging: false,
-    grabDX: 0, grabDY: 0
-  };
 
-  /* 愿望/信 的弹层状态 */
-  var letterType = {
-    active: false,
-    done: false,
-    token: 0,
-    timer: 0,
-    plan: [],
-    current: 0,
-    cursor: null,
-    signShown: false
-  };
   var toastTimer = 0;
   var toastLock = 0;
   var hintTimer = 0;
   var hintDismissed = false;
   var lastTapFire = 0;
 
-  /* 声音与模式相关的临时状态 */
-  var lastShowModeToast = '';
   var lastControlBusy = null;
-  var enteredTimestamp = 0;
   var wakeLock = null;
 
   /* 下面这些在各自章节里定义得更细 */
-  var FUSE_BURN_DURATION = 1.0;
   var FIREWORK_HUES = [
     0, 12, 30, 45, 50, 120, 150, 170, 190,
     205, 220, 245, 270, 300, 330, 345
   ];
-  var MODE_BAGS = [
-    ['peony', 'willow', 'ring', 'double', 'heart', 'lemon', 'snowman', 'sparkle',
-     'peony', 'lemon', 'snowman', 'peony'],
-    ['lemon', 'lemon', 'snowman', 'snowman', 'heart', 'double', 'ring', 'peony',
-     'sparkle', 'lemon', 'snowman'],
-    ['peony', 'willow', 'ring', 'double', 'sparkle', 'peony', 'willow', 'heart',
-     'lemon', 'snowman', 'double']
-  ];
-  var typeBag = [];
-  var typeBagMode = -1;
-  var MAX_TILT = 0.52;
-  var TUBE_X_RATIO = 0.66;
 
   /* ============================================================
-     03. 声音：全部由 Web Audio 现场合成，不依赖音频文件
+     03. 声音引擎
      ------------------------------------------------------------
-     如果以后想换成自己的歌：
-       · 把 bgm.mp3 放在 index.html 同一个目录
-       · 把上面的 CUSTOM_BGM_URL 改成 'bgm.mp3'
-       · 想静音就点右上角的小喇叭
+     · 音效由 Web Audio 现场合成，随点随响
+     · 背景音乐优先播放同目录的 bgm.mp3（如果存在），
+       不存在或不支持自动回退到内置的现场合成音乐
+     · 没有 duck/暂停状态：切换烟花、许愿、点按钮时音乐不会被悄悄压低
+     · 每次触摸/点击都会尝试恢复被系统挂起的 AudioContext
+     · 背景音乐只提前排下一个 4 拍的小节，不再一次创建几百个节点
      ============================================================ */
   var Sound = (function () {
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -296,19 +211,16 @@
     var noiseBuf = null;
     var crackleBuf = null;
     var started = false;
+    var muted = false;
     var customAudio = null;
     var customFailed = false;
     var synthesizing = false;
     var synthTimer = 0;
-    var nextLoopAt = 0;
-    var loopIndex = 0;
-    var bgmDuck = 1;
-    var muted = false;
 
     var STORAGE_KEY = 'snowman_newyear_muted_v1';
     var BPM = 66;
     var BEAT = 60 / BPM;
-    var LOOP_BEATS = 32;
+    var BGM = { nextBarTime: 0, bar: 0, loop: 0, ready: false };
 
     try {
       muted = (window.localStorage.getItem(STORAGE_KEY) === '1');
@@ -358,10 +270,9 @@
         var data = buf.getChannelData(ch);
         var last = 0;
         for (var i = 0; i < len; i++) {
-          var t = i / len;
-          var env = Math.pow(1 - t, decay);
+          var env = Math.pow(1 - i / len, decay);
           var white = Math.random() * 2 - 1;
-          last += 0.22 * (white - last); /* 稍微压暗一点混响，不刺耳 */
+          last += 0.22 * (white - last);
           data[i] = last * env;
         }
       }
@@ -381,12 +292,11 @@
       master.gain.value = 0;
 
       compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.value = -17;
+      compressor.threshold.value = -18;
       compressor.knee.value = 22;
       compressor.ratio.value = 4;
       compressor.attack.value = 0.006;
       compressor.release.value = 0.28;
-
       master.connect(compressor);
       compressor.connect(ctx.destination);
 
@@ -398,7 +308,7 @@
       wet.connect(master);
 
       musicBus = ctx.createGain();
-      musicBus.gain.value = MUSIC_VOLUME * bgmDuck;
+      musicBus.gain.value = MUSIC_VOLUME;
       musicBus.connect(master);
       var musicWet = ctx.createGain();
       musicWet.gain.value = 0.30;
@@ -415,6 +325,17 @@
 
       noiseBuf = makeNoise(2.0);
       crackleBuf = makeCrackle(1.2);
+
+      ctx.onstatechange = function () {
+        if (!ctx) return;
+        if (ctx.state === 'suspended' && !document.hidden && !muted && started) {
+          try {
+            var p = ctx.resume();
+            if (p && p.catch) p.catch(function () {});
+          } catch (err) {}
+        }
+      };
+
       return ctx;
     }
 
@@ -429,16 +350,13 @@
       }
     }
 
-    function setParam(param, value, timeConstant) {
+    function fadeMaster(value, timeConstant) {
+      if (!ctx || !master) return;
       var t = ctx.currentTime;
-      var cur = param.value;
-      if (param.cancelAndHoldAtTime) {
-        param.cancelAndHoldAtTime(t);
-      } else if (param.cancelScheduledValues) {
-        param.cancelScheduledValues(t);
-      }
-      param.setValueAtTime(cur, t);
-      param.setTargetAtTime(value, t, timeConstant || 0.1);
+      var g = master.gain;
+      if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t);
+      else if (g.cancelScheduledValues) g.cancelScheduledValues(t);
+      g.setTargetAtTime(value, t, timeConstant || 0.1);
     }
 
     /* ---------------- 乐器 ---------------- */
@@ -509,8 +427,8 @@
       connectPanned(lp, musicBus, pan || 0);
 
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t + 1.5);
-      g.gain.setValueAtTime(Math.max(0.0002, vol), t + Math.max(1.6, dur - 1.8));
+      g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t + 1.25);
+      g.gain.setValueAtTime(Math.max(0.0002, vol), t + Math.max(1.35, dur - 1.6));
       g.gain.linearRampToValueAtTime(0.0001, t + dur);
 
       o1.start(t);
@@ -598,7 +516,7 @@
       filter.connect(g);
       connectPanned(g, sfxBus, pan || 0);
       src.start(t);
-      src.stop(t + dur + 0.06);
+      src.stop(t + dur + 0.08);
     }
 
     function thump(t, dur, vol, f0, f1) {
@@ -618,14 +536,14 @@
     }
 
     /* ---------------- 背景音乐 ---------------- */
-    /* D 宫五声音阶的 8 小节小曲：D 大调的柔和钢琴/风铃。
-       速度慢，音量小，留在人声与烟花后面。
-       和弦进行：D - Bm - G - A × 2 */
+    /* D 宫五声音阶的 8 小节轻曲。
+       和弦：D - Bm - G - A × 2
+       每个小节单独排队，提前量很小，稳定省电。 */
     var CHORDS = [
-      { notes: [50, 57, 62, 66], root: 38 },   /* D  */
-      { notes: [47, 54, 59, 62], root: 35 },   /* Bm */
-      { notes: [43, 50, 55, 59, 62], root: 31 }, /* G  */
-      { notes: [45, 52, 57, 61, 64], root: 33 }  /* A  */
+      { notes: [50, 57, 62, 66], root: 38 },
+      { notes: [47, 54, 59, 62], root: 35 },
+      { notes: [43, 50, 55, 59, 62], root: 31 },
+      { notes: [45, 52, 57, 61, 64], root: 33 }
     ];
     var PROGRESSION = [0, 1, 2, 3, 0, 1, 2, 3];
 
@@ -652,51 +570,71 @@
       [6.6, 81, 0.62], [14.6, 78, 0.54], [22.6, 83, 0.58], [30.6, 81, 0.56]
     ];
 
-    function scheduleLoop(t0, index) {
+    function scheduleBar(t0, barIdx, loopIdx) {
       if (!ctx) return;
-      for (var bar = 0; bar < 8; bar++) {
-        var chord = CHORDS[PROGRESSION[bar]];
-        var t = t0 + bar * 4 * BEAT;
-        for (var n = 0; n < chord.notes.length; n++) {
-          pad(chord.notes[n], t, 4 * BEAT + 2.1, 0.023, (n % 2 ? 0.16 : -0.16));
-        }
-        if (index % 2 === 0) {
-          pluck(chord.root, t, 3.0, 0.035, 0);
-        }
+      var chord = CHORDS[PROGRESSION[barIdx]];
+      for (var n = 0; n < chord.notes.length; n++) {
+        pad(chord.notes[n], t0, 4 * BEAT + 1.45, 0.022, (n % 2 ? 0.16 : -0.16));
       }
+      if (loopIdx % 2 === 0) {
+        pluck(chord.root, t0, 3.0, 0.034, 0);
+      }
+
+      var beatStart = barIdx * 4;
+      var beatEnd = beatStart + 4;
       for (var i = 0; i < MELODY.length; i++) {
         var m = MELODY[i];
-        var when = t0 + m[0] * BEAT;
+        if (m[0] < beatStart || m[0] >= beatEnd) continue;
+        var when = t0 + (m[0] - beatStart) * BEAT;
         var dur = Math.max(0.65, m[1] * BEAT * 1.65);
         var pan = clamp((m[2] - 72) / 30, -0.35, 0.35);
         pluck(m[2], when, dur, 0.052 * m[3], pan);
-        if (index % 2 === 1) {
+        if (loopIdx % 2 === 1) {
           pluck(m[2] - 12, when, dur * 1.15, 0.018 * m[3], -pan);
         }
       }
       for (var s = 0; s < SPARKLES.length; s++) {
-        bell(SPARKLES[s][1], t0 + SPARKLES[s][0] * BEAT, 0.026, 0.28);
+        var beat = SPARKLES[s][0];
+        if (beat < beatStart || beat >= beatEnd) continue;
+        bell(SPARKLES[s][1], t0 + (beat - beatStart) * BEAT, 0.026, 0.28);
       }
     }
 
     function scheduleSynthAhead() {
       if (!ctx || !started || muted) return;
       if (ctx.state !== 'running') return;
-      if (!nextLoopAt || nextLoopAt < ctx.currentTime - 0.5) {
-        nextLoopAt = ctx.currentTime + 0.25;
-      }
-      while (nextLoopAt < ctx.currentTime + 1.4) {
-        scheduleLoop(nextLoopAt, loopIndex++);
-        nextLoopAt += LOOP_BEATS * BEAT;
+      try {
+        if (!BGM.ready) {
+          BGM.nextBarTime = ctx.currentTime + 0.06;
+          BGM.bar = 0;
+          BGM.loop = 0;
+          BGM.ready = true;
+        }
+        if (BGM.nextBarTime < ctx.currentTime - 0.25) {
+          BGM.nextBarTime = ctx.currentTime + 0.05;
+          BGM.bar = 0;
+        }
+        while (BGM.nextBarTime < ctx.currentTime + 0.60) {
+          scheduleBar(BGM.nextBarTime, BGM.bar, BGM.loop);
+          BGM.nextBarTime += 4 * BEAT;
+          BGM.bar++;
+          if (BGM.bar >= 8) {
+            BGM.bar = 0;
+            BGM.loop++;
+          }
+        }
+      } catch (err) {
+        /* 某一次排程失败时不要卡死，下一拍重新对齐。 */
+        BGM.ready = false;
       }
     }
 
     function startSynth() {
       if (!ctx || synthesizing) return;
       synthesizing = true;
-      nextLoopAt = ctx.currentTime + 0.25;
+      BGM.ready = false;
       scheduleSynthAhead();
-      synthTimer = window.setInterval(scheduleSynthAhead, 320);
+      synthTimer = window.setInterval(scheduleSynthAhead, 150);
     }
 
     function startMusic() {
@@ -715,7 +653,7 @@
               startSynth();
             });
           }
-          customAudio.volume = clamp(CUSTOM_BGM_VOLUME * bgmDuck, 0, 1);
+          customAudio.volume = clamp(CUSTOM_BGM_VOLUME, 0, 1);
           var p = customAudio.play();
           if (p && p.catch) {
             p.catch(function () {
@@ -733,7 +671,7 @@
       startSynth();
     }
 
-    /* ---------------- 对外：启动/静音/压低音乐 ---------------- */
+    /* ---------------- 启动/恢复/静音 ---------------- */
 
     function start() {
       if (!ctx) init();
@@ -744,17 +682,40 @@
           var rp = ctx.resume();
           if (rp && rp.catch) rp.catch(function () {});
         } catch (err) {}
-      } else if (ctx.state === 'suspended' && !document.hidden) {
+      } else if (ctx.state !== 'running' && !document.hidden) {
         try {
           var rp2 = ctx.resume();
           if (rp2 && rp2.catch) rp2.catch(function () {});
         } catch (err) {}
       }
       if (!muted) {
-        setParam(master.gain, 1, 0.30);
+        fadeMaster(1, 0.30);
         startMusic();
       } else {
         master.gain.value = 0;
+      }
+    }
+
+    /* 每次用户手势都调用：如果系统把音频挂起了，尽快把它拉回来。 */
+    function kick() {
+      if (!ctx) return;
+      if (document.hidden) return;
+      if (ctx.state !== 'running') {
+        try {
+          var p = ctx.resume();
+          if (p && p.catch) p.catch(function () {});
+        } catch (err) {}
+      }
+      if (muted) return;
+      if (CUSTOM_BGM_URL && !customFailed && customAudio) {
+        if (customAudio.paused) {
+          try {
+            var cp = customAudio.play();
+            if (cp && cp.catch) cp.catch(function () {});
+          } catch (err) {}
+        }
+      } else if (!synthesizing) {
+        startSynth();
       }
     }
 
@@ -769,7 +730,7 @@
         return muted;
       }
       if (muted) {
-        setParam(master.gain, 0, 0.07);
+        fadeMaster(0, 0.06);
         if (customAudio) {
           try { customAudio.pause(); } catch (err) {}
         }
@@ -777,29 +738,29 @@
         if (!started) {
           start();
         } else {
-          if (ctx.state === 'suspended') {
-            try {
-              var rp = ctx.resume();
-              if (rp && rp.catch) rp.catch(function () {});
-            } catch (err) {}
-          }
-          setParam(master.gain, 1, 0.25);
+          try {
+            var p = ctx.resume();
+            if (p && p.catch) p.catch(function () {});
+          } catch (err) {}
+          fadeMaster(1, 0.22);
           startMusic();
         }
       }
       return muted;
     }
 
-    function duck(factor) {
-      bgmDuck = clamp(factor, 0.12, 1);
-      if (!ctx) return;
-      setParam(musicBus.gain, MUSIC_VOLUME * bgmDuck, 0.12);
-      if (customAudio) {
-        try { customAudio.volume = clamp(CUSTOM_BGM_VOLUME * bgmDuck, 0, 1); } catch (err) {}
-      }
-    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) kick();
+    });
 
-    /* ---------------- 对外的具体音效 ---------------- */
+    /* 低频自检：系统挂起音频后，如果下一次正好没有手势，也尽量自愈。 */
+    window.setInterval(function () {
+      if (!started || muted || document.hidden) return;
+      if (ctx && ctx.state !== 'running') kick();
+      else if (CUSTOM_BGM_URL && !customFailed && customAudio && customAudio.paused) kick();
+    }, 1800);
+
+    /* ---------------- 对外音效 ---------------- */
 
     function launch(pan, strength) {
       if (!ready()) return;
@@ -812,7 +773,7 @@
       o.frequency.exponentialRampToValueAtTime(rand(420, 600), t + 0.32);
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.026 * s, t + 0.04);
+      g.gain.linearRampToValueAtTime(0.024 * s, t + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
       o.connect(g);
       connectPanned(g, sfxBus, pan || 0);
@@ -824,108 +785,52 @@
       if (!ready()) return;
       var t = ctx.currentTime + 0.005;
       var s = strength == null ? 0.7 : strength;
-      var soft = (type === 'lemon' || type === 'snowman' || type === 'heart');
-      thump(t, 0.52, (soft ? 0.075 : 0.115) * s, soft ? 170 : 135, soft ? 72 : 55);
-      noiseHit(t, 0.55, (soft ? 0.055 : 0.075) * s, 'lowpass', 1000, 180, pan || 0, 0.6);
+      var soft = (type === 'lemon' || type === 'lemonSlice' ||
+                  type === 'lemonFizz' || type === 'snowman' ||
+                  type === 'snowmanHat' || type === 'snowCrystal');
+      thump(t, 0.52, (soft ? 0.065 : 0.105) * s, soft ? 170 : 135, soft ? 72 : 55);
+      noiseHit(t, 0.55, (soft ? 0.048 : 0.070) * s, 'lowpass', 1000, 180, pan || 0, 0.6);
       noiseHit(t + 0.05, type === 'willow' ? 0.95 : 0.40,
-               (type === 'willow' ? 0.034 : 0.026) * s, 'highpass', 1800, 950, pan || 0, 0.9);
-      if (type === 'heart') {
-        chime(76, t + 0.10, 0.026 * s, pan || 0, 1.3);
-        chime(81, t + 0.20, 0.022 * s, pan || 0, 1.5);
-      } else if (type === 'lemon') {
-        chime(79, t + 0.07, 0.024 * s, pan || 0, 0.9);
-        chime(84, t + 0.15, 0.018 * s, pan || 0, 1.0);
+               (type === 'willow' ? 0.030 : 0.023) * s, 'highpass', 1800, 950, pan || 0, 0.9);
+      if (type === 'lemon') {
+        chime(79, t + 0.07, 0.021 * s, pan || 0, 0.9);
+        chime(84, t + 0.15, 0.016 * s, pan || 0, 1.0);
+      } else if (type === 'lemonSlice') {
+        chime(81, t + 0.08, 0.019 * s, pan || 0, 1.1);
+        chime(86, t + 0.18, 0.014 * s, pan || 0, 1.2);
+      } else if (type === 'lemonFizz') {
+        chime(79, t + 0.06, 0.017 * s, pan || 0, 0.8);
+        chime(84, t + 0.15, 0.015 * s, pan || 0, 0.9);
+        chime(88, t + 0.24, 0.011 * s, pan || 0, 0.9);
       } else if (type === 'snowman') {
-        chime(74, t + 0.08, 0.026 * s, pan || 0, 1.1);
-        chime(81, t + 0.22, 0.020 * s, pan || 0, 1.2);
-      } else if (type === 'sparkle') {
-        chime(86, t + 0.06, 0.016 * s, pan || 0, 0.8);
-        chime(90, t + 0.16, 0.012 * s, pan || 0, 0.9);
+        chime(74, t + 0.08, 0.022 * s, pan || 0, 1.1);
+        chime(81, t + 0.22, 0.017 * s, pan || 0, 1.2);
+      } else if (type === 'snowmanHat') {
+        chime(76, t + 0.08, 0.022 * s, pan || 0, 1.1);
+        chime(83, t + 0.20, 0.016 * s, pan || 0, 1.2);
+      } else if (type === 'snowCrystal') {
+        chime(86, t + 0.05, 0.017 * s, pan || 0, 1.1);
+        chime(90, t + 0.15, 0.012 * s, pan || 0, 1.2);
+      } else if (type === 'sparkle' || type === 'strobe') {
+        chime(86, t + 0.06, 0.014 * s, pan || 0, 0.8);
+        chime(90, t + 0.16, 0.010 * s, pan || 0, 0.9);
       }
-    }
-
-    function fuse() {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.005;
-      var src = ctx.createBufferSource();
-      src.buffer = crackleBuf;
-      src.playbackRate.value = 0.95;
-      var f = ctx.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = 2600;
-      f.Q.value = 0.7;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.060, t + 0.04);
-      g.gain.setValueAtTime(0.060, t + 0.75);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.18);
-      src.connect(f);
-      f.connect(g);
-      connectPanned(g, sfxBus, 0.18);
-      src.start(t);
-      src.stop(t + 1.25);
-      noiseHit(t, 0.6, 0.020, 'bandpass', 700, 1800, 0.18, 0.7);
-    }
-
-    function letterOpen(pan) {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.01;
-      noiseHit(t, 0.55, 0.050, 'bandpass', 520, 1550, pan || 0, 0.8);
-      noiseHit(t + 0.12, 0.38, 0.026, 'bandpass', 900, 2300, pan || 0, 1.0);
-      chime(74, t + 0.10, 0.034, pan || 0, 1.4);
-      chime(81, t + 0.22, 0.024, pan || 0, 1.6);
-    }
-
-    function letterClose() {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.01;
-      noiseHit(t, 0.34, 0.036, 'bandpass', 1200, 480, 0, 0.7);
-    }
-
-    function letterDone() {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.01;
-      chime(86, t, 0.026, 0.18, 1.6);
-      chime(81, t + 0.16, 0.020, -0.10, 1.8);
-    }
-
-    function stamp() {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.01;
-      thump(t, 0.16, 0.065, 120, 62);
-      noiseHit(t, 0.10, 0.026, 'lowpass', 900, 350, 0.05, 0.6);
-    }
-
-    function typeTick() {
-      if (!ready()) return;
-      var t = ctx.currentTime + 0.004;
-      var o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.value = rand(1550, 2350);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.012, t + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.052);
-      o.connect(g);
-      connectPanned(g, sfxBus, rand(-0.18, 0.18));
-      o.start(t);
-      o.stop(t + 0.065);
     }
 
     function wishSend() {
       if (!ready()) return;
       var t = ctx.currentTime + 0.01;
-      noiseHit(t, 0.50, 0.040, 'bandpass', 420, 1600, 0, 0.8);
-      chime(79, t + 0.08, 0.028, 0, 1.0);
-      chime(84, t + 0.19, 0.020, 0, 1.2);
+      noiseHit(t, 0.50, 0.038, 'bandpass', 420, 1600, 0, 0.8);
+      chime(79, t + 0.08, 0.026, 0, 1.0);
+      chime(84, t + 0.19, 0.018, 0, 1.2);
     }
 
     function wishArrive() {
       if (!ready()) return;
       var t = ctx.currentTime + 0.01;
-      chime(86, t, 0.024, 0, 1.4);
-      chime(81, t + 0.18, 0.020, 0, 1.5);
-      noiseHit(t, 0.42, 0.036, 'bandpass', 900, 2600, 0, 0.9);
+      chime(86, t, 0.022, 0, 1.4);
+      chime(81, t + 0.18, 0.018, 0, 1.5);
+      noiseHit(t, 0.42, 0.032, 'bandpass', 900, 2600, 0, 0.9);
     }
 
     function unlockChime() {
@@ -933,16 +838,16 @@
       var t = ctx.currentTime + 0.02;
       var notes = [74, 81, 86, 90];
       for (var i = 0; i < notes.length; i++) {
-        chime(notes[i], t + i * 0.13, 0.050 - i * 0.007, i % 2 ? 0.2 : -0.2, 2.3);
+        chime(notes[i], t + i * 0.13, 0.047 - i * 0.007, i % 2 ? 0.2 : -0.2, 2.3);
       }
-      noiseHit(t, 0.9, 0.020, 'bandpass', 600, 2200, 0, 0.8);
+      noiseHit(t, 0.9, 0.019, 'bandpass', 600, 2200, 0, 0.8);
     }
 
-    function modeChime() {
+    function bigChime() {
       if (!ready()) return;
       var t = ctx.currentTime + 0.01;
-      chime(76, t, 0.030, -0.12, 1.0);
-      chime(83, t + 0.11, 0.024, 0.12, 1.2);
+      chime(74, t, 0.026, -0.12, 1.2);
+      chime(81, t + 0.12, 0.022, 0.12, 1.4);
     }
 
     function giantChime() {
@@ -950,16 +855,16 @@
       var t = ctx.currentTime + 0.02;
       var notes = [62, 69, 74, 78];
       for (var i = 0; i < notes.length; i++) {
-        chime(notes[i], t + i * 0.10, 0.036, i % 2 ? 0.22 : -0.22, 2.4);
+        chime(notes[i], t + i * 0.10, 0.034, i % 2 ? 0.22 : -0.22, 2.4);
       }
     }
 
     function textChime() {
       if (!ready()) return;
       var t = ctx.currentTime + 0.01;
-      chime(74, t, 0.024, 0, 1.2);
-      chime(81, t + 0.10, 0.020, 0, 1.4);
-      chime(86, t + 0.20, 0.015, 0, 1.6);
+      chime(74, t, 0.022, 0, 1.2);
+      chime(81, t + 0.10, 0.018, 0, 1.4);
+      chime(86, t + 0.20, 0.013, 0, 1.6);
     }
 
     function uiTick() {
@@ -970,7 +875,7 @@
       o.frequency.value = 880;
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.014, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.012, t + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
       o.connect(g);
       connectPanned(g, sfxBus, 0);
@@ -978,50 +883,19 @@
       o.stop(t + 0.07);
     }
 
-    document.addEventListener('visibilitychange', function () {
-      if (!ctx || !started) return;
-      if (document.hidden) {
-        if (customAudio) {
-          try { customAudio.pause(); } catch (err) {}
-        }
-        try { ctx.suspend(); } catch (err) {}
-      } else {
-        try {
-          var rp = ctx.resume();
-          if (rp && rp.catch) rp.catch(function () {});
-        } catch (err) {}
-        if (!muted) {
-          if (CUSTOM_BGM_URL && !customFailed && customAudio) {
-            try {
-              var p = customAudio.play();
-              if (p && p.catch) p.catch(function () {});
-            } catch (err) {}
-          } else {
-            startSynth();
-          }
-        }
-      }
-    });
-
     return {
       supported: function () { return supported; },
       isMuted: function () { return muted; },
       isStarted: function () { return started; },
       start: start,
+      kick: kick,
       setMuted: setMuted,
-      duck: duck,
       launch: launch,
       explode: explode,
-      fuse: fuse,
-      letterOpen: letterOpen,
-      letterClose: letterClose,
-      letterDone: letterDone,
-      stamp: stamp,
-      typeTick: typeTick,
       wishSend: wishSend,
       wishArrive: wishArrive,
       unlockChime: unlockChime,
-      modeChime: modeChime,
+      bigChime: bigChime,
       giantChime: giantChime,
       textChime: textChime,
       uiTick: uiTick
@@ -1048,20 +922,10 @@
     dom.lockPill = document.getElementById('lockPill');
     dom.lockText = document.getElementById('lockText');
     dom.dock = document.getElementById('dock');
-    dom.letterBtn = document.getElementById('letterBtn');
-    dom.showcaseBtn = document.getElementById('showcaseBtn');
+    dom.bigBtn = document.getElementById('bigBtn');
     dom.wishBtn = document.getElementById('wishBtn');
     dom.hint = document.getElementById('hint');
     dom.toast = document.getElementById('toast');
-    dom.letterLayer = document.getElementById('letterLayer');
-    dom.letterPaper = document.getElementById('letterPaper');
-    dom.letterTitle = document.getElementById('letterTitle');
-    dom.letterBody = document.getElementById('letterBody');
-    dom.letterSign = document.getElementById('letterSign');
-    dom.letterSignText = document.getElementById('letterSignText');
-    dom.letterSeal = document.getElementById('letterSeal');
-    dom.letterSkip = document.getElementById('letterSkip');
-    dom.letterClose = document.getElementById('letterClose');
     dom.wishLayer = document.getElementById('wishLayer');
     dom.wishPaper = document.getElementById('wishPaper');
     dom.wishInput = document.getElementById('wishInput');
@@ -1082,65 +946,8 @@
 
   function groundLineY() { return H * 0.68; }
   function groundBaseY() { return groundLineY() + Math.max(5, H * 0.012); }
-  function tubeCenterX() { return W * TUBE_X_RATIO; }
 
   var moonPos = { x: 0, y: 0, r: 0 };
-  var glowWarm = null;
-  var glowCool = null;
-  var smokeSprite = null;
-
-  function makeGlowSprite(kind) {
-    var c = document.createElement('canvas');
-    c.width = 160;
-    c.height = 160;
-    var x = c.getContext('2d');
-    var gr = x.createRadialGradient(80, 80, 0, 80, 80, 80);
-    if (kind === 'cool') {
-      gr.addColorStop(0, 'rgba(225, 238, 255, 0.85)');
-      gr.addColorStop(0.28, 'rgba(170, 200, 255, 0.34)');
-      gr.addColorStop(0.65, 'rgba(120, 150, 230, 0.08)');
-      gr.addColorStop(1, 'rgba(90, 120, 220, 0)');
-    } else {
-      gr.addColorStop(0, 'rgba(255, 236, 192, 0.95)');
-      gr.addColorStop(0.26, 'rgba(255, 176, 86, 0.36)');
-      gr.addColorStop(0.62, 'rgba(255, 120, 40, 0.10)');
-      gr.addColorStop(1, 'rgba(255, 90, 20, 0)');
-    }
-    x.fillStyle = gr;
-    x.fillRect(0, 0, 160, 160);
-    return c;
-  }
-
-  function makeSmokeSprite() {
-    var c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 128;
-    var x = c.getContext('2d');
-    var gr = x.createRadialGradient(64, 64, 4, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(226, 225, 232, 0.55)');
-    gr.addColorStop(0.45, 'rgba(190, 188, 200, 0.22)');
-    gr.addColorStop(1, 'rgba(170, 168, 180, 0)');
-    x.fillStyle = gr;
-    x.fillRect(0, 0, 128, 128);
-    return c;
-  }
-
-  function initSprites() {
-    if (glowWarm) return;
-    glowWarm = makeGlowSprite('warm');
-    glowCool = makeGlowSprite('cool');
-    smokeSprite = makeSmokeSprite();
-  }
-
-  function drawSprite(sprite, x, y, radius, alpha, scaleY, additive) {
-    if (!sprite || alpha <= 0.002 || radius <= 0) return;
-    ctx.save();
-    ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
-    ctx.globalAlpha = alpha;
-    var sy = radius * (scaleY || 1);
-    ctx.drawImage(sprite, x - radius, y - sy, radius * 2, sy * 2);
-    ctx.restore();
-  }
 
   /* 背景只画一次，之后每帧贴图，省掉大量渐变和山体的重复绘制。 */
   function buildBackground() {
@@ -1502,29 +1309,6 @@
     ctx.restore();
   }
 
-  /* 贴地的暖光：火把照在雪上的一小片、烟花筒和灯笼的光。 */
-  function drawGroundLights(t) {
-    var flick = 0.88 + 0.12 * Math.sin(t * 11.3) + 0.05 * Math.sin(t * 23.7);
-    var tor = torchHeight();
-    var torchAlpha = 0.30 * flick;
-    drawSprite(glowWarm, torch.x, torch.y - tor * 0.25, torchHeight() * 4.8,
-               torchAlpha * torchVisibleAlpha(), 0.42, true);
-
-    var m = tubeMetrics();
-    var tubeA = tubeAlpha;
-    drawSprite(glowWarm, tubeCenterX(), m.baseY - 2, m.tubeW * 6.0,
-               0.20 * tubeA, 0.38, true);
-
-    /* 两个小灯笼在雪上落下一点暖色 */
-    if (tubeA > 0.02) {
-      var lx = tubeCenterX();
-      drawSprite(glowWarm, lx - m.tubeW * 1.5, m.topY + m.tubeH * 0.12, m.tubeW * 2.6,
-                 0.12 * tubeA, 0.7, true);
-      drawSprite(glowWarm, lx + m.tubeW * 1.5, m.topY + m.tubeH * 0.12, m.tubeW * 2.6,
-                 0.12 * tubeA, 0.7, true);
-    }
-  }
-
   /* 尺寸与刷新 */
   var resizeTimer = 0;
   var resizeDeferred = false;
@@ -1551,8 +1335,6 @@
 
     if (stars.length === 0) initStars();
     if (snowflakes.length === 0) initSnow();
-    initSprites();
-    syncTorch();
     buildBackground();
   }
 
@@ -1560,8 +1342,7 @@
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       resizeTimer = 0;
-      if ((dom.wishLayer && dom.wishLayer.classList.contains('open')) ||
-          (dom.letterLayer && dom.letterLayer.classList.contains('open'))) {
+      if (dom.wishLayer && dom.wishLayer.classList.contains('open')) {
         resizeDeferred = true;
         return;
       }
@@ -1571,727 +1352,19 @@
 
   function flushDeferredResize() {
     if (!resizeDeferred) return;
-    if ((dom.wishLayer && dom.wishLayer.classList.contains('open')) ||
-        (dom.letterLayer && dom.letterLayer.classList.contains('open'))) return;
+    if (dom.wishLayer && dom.wishLayer.classList.contains('open')) return;
     resizeDeferred = false;
     resize();
   }
 
   /* ============================================================
-     05. 地面上的烟花筒、火把、引线、烟与升空火球
+     05. 升空的火球 / 流星
+     ------------------------------------------------------------
+     没有地上的烟花筒和火把了。
+     大烟花和愿望烟花只让一颗火球从画面下方升上去，
+     到天空里再开火。
      ============================================================ */
-  var tubeEnergy = 0;
 
-  function torchHeight() { return Math.max(28, Math.min(H * 0.082, 56)); }
-  function torchVisibleAlpha() { return 1; }
-
-  function syncTorch() {
-    if (!torch.inited) {
-      torch.ry = groundBaseY() / H;
-      torch.inited = true;
-    }
-    torch.x = torch.rx * W;
-    torch.y = torch.ry * H;
-  }
-
-  function torchHit(px, py) {
-    var h = torchHeight();
-    var halfW = Math.max(h * 0.56, 25);
-    return px >= torch.x - halfW && px <= torch.x + halfW &&
-           py >= torch.y - h * 1.40 && py <= torch.y + h * 0.20;
-  }
-
-  function tubeHit(px, py) {
-    var cx = tubeCenterX();
-    var m = tubeMetrics();
-    return px >= cx - m.tubeW * 0.95 && px <= cx + m.tubeW * 0.95 &&
-           py >= m.topY - m.tubeH * 0.62 && py <= m.baseY + 12;
-  }
-
-  function computeTiltTarget() {
-    var dx = torch.x - tubeCenterX();
-    var range = Math.max(60, W * 0.12);
-    var factor = clamp(dx / range, -1, 1);
-    return -factor * MAX_TILT;
-  }
-
-  /* ---------------- 烟花筒 ---------------- */
-  function tubeMetrics() {
-    var tubeW = Math.max(22, Math.min(W * 0.095, 50));
-    var tubeH = Math.max(40, Math.min(H * 0.115, 90));
-    var baseY = groundBaseY();
-    var topY = baseY - tubeH;
-    var topW = tubeW * 0.80;
-    return { tubeW: tubeW, tubeH: tubeH, baseY: baseY, topY: topY, topW: topW };
-  }
-
-  function drawLantern(lx, ly, r, anchorX, anchorY) {
-    ctx.strokeStyle = 'rgba(220, 180, 100, 0.52)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(anchorX, anchorY);
-    ctx.lineTo(lx, ly - r * 1.05);
-    ctx.stroke();
-
-    var g = ctx.createRadialGradient(lx - r * 0.30, ly - r * 0.30, 0, lx, ly, r * 1.15);
-    g.addColorStop(0, '#ff8070');
-    g.addColorStop(0.55, '#e12b2b');
-    g.addColorStop(1, '#790d0d');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(lx, ly, r, r * 1.08, 0, 0, TAU);
-    ctx.fill();
-
-    /* 灯笼骨 */
-    ctx.strokeStyle = 'rgba(255, 220, 150, 0.22)';
-    ctx.lineWidth = Math.max(0.6, r * 0.07);
-    ctx.beginPath();
-    ctx.ellipse(lx, ly, r * 0.58, r * 1.08, 0, 0, TAU);
-    ctx.stroke();
-
-    ctx.fillStyle = 'rgba(255, 215, 122, 0.9)';
-    ctx.fillRect(lx - r * 0.62, ly - r * 1.05, r * 1.24, Math.max(1.2, r * 0.16));
-    ctx.fillRect(lx - r * 0.62, ly + r * 0.88, r * 1.24, Math.max(1.2, r * 0.16));
-
-    ctx.strokeStyle = 'rgba(255, 200, 90, 0.72)';
-    ctx.lineWidth = Math.max(0.8, r * 0.1);
-    ctx.beginPath();
-    ctx.moveTo(lx, ly + r * 1.04);
-    ctx.lineTo(lx, ly + r * 1.62);
-    ctx.stroke();
-  }
-
-  function drawTube(t) {
-    if (tubeAlpha <= 0.01) return;
-
-    var cx = tubeCenterX();
-    var m = tubeMetrics();
-    var tubeW = m.tubeW;
-    var tubeH = m.tubeH;
-    var baseY = m.baseY;
-    var topY = m.topY;
-    var topW = m.topW;
-    var bottomW = tubeW;
-    var baseH = Math.max(5, tubeH * 0.12);
-    var bodyBottomY = baseY - baseH;
-    var energy = tubeEnergy;
-
-    ctx.save();
-    ctx.globalAlpha = tubeAlpha;
-    ctx.globalCompositeOperation = 'source-over';
-
-    /* 雪地上的一小捧雪，给筒子一个落处 */
-    var moundGrad = ctx.createLinearGradient(0, baseY - 2, 0, baseY + tubeW * 0.58);
-    moundGrad.addColorStop(0, 'rgba(178, 204, 245, 0.26)');
-    moundGrad.addColorStop(1, 'rgba(30, 46, 76, 0)');
-    ctx.fillStyle = moundGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, baseY + tubeW * 0.16, bottomW * 1.18, bottomW * 0.42, 0, 0, TAU);
-    ctx.fill();
-
-    /* 影子 */
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
-    ctx.beginPath();
-    ctx.ellipse(cx, baseY + 2, bottomW * 1.02, bottomW * 0.25, 0, 0, TAU);
-    ctx.fill();
-
-    /* 底座 */
-    var baseW = bottomW * 1.28;
-    var baseGrad = ctx.createLinearGradient(cx - baseW / 2, 0, cx + baseW / 2, 0);
-    baseGrad.addColorStop(0.00, '#1c1206');
-    baseGrad.addColorStop(0.22, '#5e3f16');
-    baseGrad.addColorStop(0.50, '#b58a36');
-    baseGrad.addColorStop(0.78, '#5e3f16');
-    baseGrad.addColorStop(1.00, '#1c1206');
-    ctx.fillStyle = baseGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - baseW / 2, baseY);
-    ctx.lineTo(cx + baseW / 2, baseY);
-    ctx.lineTo(cx + baseW * 0.42, bodyBottomY + baseH * 0.2);
-    ctx.lineTo(cx - baseW * 0.42, bodyBottomY + baseH * 0.2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255, 214, 120, 0.72)';
-    ctx.lineWidth = Math.max(1.2, tubeW * 0.035);
-    ctx.beginPath();
-    ctx.moveTo(cx - baseW / 2 + 2, baseY - 1);
-    ctx.lineTo(cx + baseW / 2 - 2, baseY - 1);
-    ctx.stroke();
-
-    /* 筒身 */
-    var bodyGrad = ctx.createLinearGradient(cx - bottomW / 2, 0, cx + bottomW / 2, 0);
-    bodyGrad.addColorStop(0.00, '#3a0505');
-    bodyGrad.addColorStop(0.12, '#7c0d0d');
-    bodyGrad.addColorStop(0.32, '#c81f1f');
-    bodyGrad.addColorStop(0.50, '#ee4343');
-    bodyGrad.addColorStop(0.68, '#c01a1a');
-    bodyGrad.addColorStop(0.88, '#6b0a0a');
-    bodyGrad.addColorStop(1.00, '#2c0303');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - topW / 2, topY);
-    ctx.lineTo(cx + topW / 2, topY);
-    ctx.lineTo(cx + bottomW / 2, bodyBottomY);
-    ctx.lineTo(cx - bottomW / 2, bodyBottomY);
-    ctx.closePath();
-    ctx.fill();
-
-    /* 竖向金线 */
-    ctx.strokeStyle = 'rgba(255, 206, 110, 0.27)';
-    ctx.lineWidth = Math.max(1, tubeW * 0.02);
-    for (var i = -2; i <= 2; i++) {
-      var f = i / 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + f * topW * 0.36, topY + tubeH * 0.10);
-      ctx.lineTo(cx + f * bottomW * 0.36, bodyBottomY - tubeH * 0.08);
-      ctx.stroke();
-    }
-
-    /* 金环 */
-    var ringW1 = topW + (bottomW - topW) * 0.08;
-    var ringGrad = ctx.createLinearGradient(cx - ringW1 / 2, 0, cx + ringW1 / 2, 0);
-    ringGrad.addColorStop(0, '#5c3d10');
-    ringGrad.addColorStop(0.35, '#d8ac4c');
-    ringGrad.addColorStop(0.55, '#ffe089');
-    ringGrad.addColorStop(0.80, '#c99a3a');
-    ringGrad.addColorStop(1, '#4a2f0c');
-
-    var ringH1 = Math.max(3.5, tubeH * 0.075);
-    ctx.fillStyle = ringGrad;
-    ctx.fillRect(cx - ringW1 / 2, topY + tubeH * 0.055, ringW1, ringH1);
-
-    var ringH2 = Math.max(4, tubeH * 0.085);
-    ctx.fillStyle = ringGrad;
-    ctx.fillRect(cx - bottomW * 0.51, bodyBottomY - ringH2 - tubeH * 0.02, bottomW * 1.02, ringH2);
-
-    /* 回纹带 */
-    var bandY = topY + tubeH * 0.22;
-    var bandH = tubeH * 0.07;
-    ctx.fillStyle = 'rgba(255, 214, 120, 0.16)';
-    ctx.fillRect(cx - topW * 0.48, bandY, topW * 0.96, bandH);
-    ctx.strokeStyle = 'rgba(255, 220, 140, 0.52)';
-    ctx.lineWidth = Math.max(1, tubeH * 0.012);
-    var steps = 6;
-    for (var k = 0; k < steps; k++) {
-      var x0 = cx - topW * 0.42 + (topW * 0.84) * (k / steps);
-      var x1 = cx - topW * 0.42 + (topW * 0.84) * ((k + 0.5) / steps);
-      ctx.beginPath();
-      ctx.moveTo(x0, bandY + bandH * 0.85);
-      ctx.lineTo(x0, bandY + bandH * 0.25);
-      ctx.lineTo(x1, bandY + bandH * 0.25);
-      ctx.stroke();
-    }
-
-    /* 中央徽章 */
-    var midY = topY + tubeH * 0.52;
-    var midW = topW + (bottomW - topW) * 0.52;
-    var badgeR = Math.min(midW * 0.26, tubeH * 0.19);
-
-    var badgeGrad = ctx.createLinearGradient(cx - badgeR, midY - badgeR, cx + badgeR, midY + badgeR);
-    badgeGrad.addColorStop(0, '#8a5a12');
-    badgeGrad.addColorStop(0.45, '#f2c45c');
-    badgeGrad.addColorStop(0.60, '#ffe9a8');
-    badgeGrad.addColorStop(1, '#7a4c0c');
-    ctx.fillStyle = badgeGrad;
-    ctx.beginPath();
-    ctx.arc(cx, midY, badgeR, 0, TAU);
-    ctx.fill();
-
-    if (energy > 0.02) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (0.35 + 0.35 * Math.sin(t * 9)) * energy * tubeAlpha;
-      ctx.fillStyle = 'rgba(255, 225, 160, 0.55)';
-      ctx.beginPath();
-      ctx.arc(cx, midY, badgeR * 0.82, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.strokeStyle = 'rgba(255, 240, 190, 0.82)';
-    ctx.lineWidth = Math.max(1, badgeR * 0.1);
-    ctx.beginPath();
-    ctx.arc(cx, midY, badgeR * 0.82, 0, TAU);
-    ctx.stroke();
-
-    ctx.save();
-    ctx.translate(cx, midY);
-    ctx.rotate(PI / 4);
-    var dR = badgeR * 0.48;
-    ctx.fillStyle = 'rgba(150, 22, 22, 0.95)';
-    ctx.fillRect(-dR, -dR, dR * 2, dR * 2);
-    ctx.fillStyle = 'rgba(255, 232, 150, 0.9)';
-    ctx.fillRect(-dR * 0.55, -dR * 0.55, dR * 1.1, dR * 1.1);
-    ctx.fillStyle = 'rgba(160, 26, 26, 0.95)';
-    ctx.fillRect(-dR * 0.26, -dR * 0.26, dR * 0.52, dR * 0.52);
-    ctx.restore();
-
-    /* 高光 */
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var hl = ctx.createLinearGradient(cx - bottomW * 0.4, 0, cx - bottomW * 0.05, 0);
-    hl.addColorStop(0, 'rgba(255, 170, 120, 0)');
-    hl.addColorStop(0.45, 'rgba(255, 190, 140, 0.17)');
-    hl.addColorStop(1, 'rgba(255, 170, 120, 0)');
-    ctx.fillStyle = hl;
-    ctx.beginPath();
-    ctx.moveTo(cx - topW * 0.40, topY);
-    ctx.lineTo(cx - topW * 0.08, topY);
-    ctx.lineTo(cx - bottomW * 0.06, bodyBottomY);
-    ctx.lineTo(cx - bottomW * 0.40, bodyBottomY);
-    ctx.closePath();
-    ctx.fill();
-
-    var warm = ctx.createLinearGradient(cx - bottomW * 0.5, 0, cx - bottomW * 0.1, 0);
-    warm.addColorStop(0, 'rgba(255, 140, 80, 0)');
-    warm.addColorStop(0.6, 'rgba(255, 140, 80, 0.10)');
-    warm.addColorStop(1, 'rgba(255, 140, 80, 0)');
-    ctx.fillStyle = warm;
-    ctx.fillRect(cx - bottomW * 0.5, topY, bottomW * 0.4, tubeH);
-    ctx.restore();
-
-    /* 筒口 */
-    ctx.fillStyle = '#1a0505';
-    ctx.beginPath();
-    ctx.ellipse(cx, topY, topW / 2, topW * 0.16, 0, 0, TAU);
-    ctx.fill();
-
-    var innerGrad = ctx.createRadialGradient(cx, topY, 0, cx, topY, topW / 2);
-    innerGrad.addColorStop(0, 'rgba(90, 24, 24, 0.95)');
-    innerGrad.addColorStop(1, 'rgba(8, 2, 2, 0.98)');
-    ctx.fillStyle = innerGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, topY, topW * 0.42, topW * 0.13, 0, 0, TAU);
-    ctx.fill();
-
-    if (energy > 0.02) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      var ig = ctx.createRadialGradient(cx, topY, 0, cx, topY, topW * 0.56);
-      ig.addColorStop(0, 'rgba(255, 220, 150, ' + (0.22 * energy) + ')');
-      ig.addColorStop(0.55, 'rgba(255, 140, 50, ' + (0.12 * energy) + ')');
-      ig.addColorStop(1, 'rgba(255, 90, 20, 0)');
-      ctx.fillStyle = ig;
-      ctx.beginPath();
-      ctx.ellipse(cx, topY, topW * 0.65, topW * 0.28, 0, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    ctx.strokeStyle = 'rgba(255, 205, 120, 0.58)';
-    ctx.lineWidth = Math.max(1, tubeW * 0.03);
-    ctx.beginPath();
-    ctx.ellipse(cx, topY, topW / 2, topW * 0.16, 0, PI, TAU);
-    ctx.stroke();
-
-    /* 两侧小灯笼，轻轻晃 */
-    var lr = Math.max(4, tubeW * 0.30);
-    var lxOff = topW * 0.72;
-    var ly = topY + tubeH * 0.20;
-    var ax1 = cx - topW * 0.42;
-    var ax2 = cx + topW * 0.42;
-    var sway1 = Math.sin(t * 1.35 + 0.4) * lr * 0.30;
-    var sway2 = Math.sin(t * 1.35 + 2.1) * lr * 0.30;
-
-    drawSprite(glowWarm, cx - lxOff + sway1, ly, lr * 4.5, 0.14 * tubeAlpha, 1, true);
-    drawSprite(glowWarm, cx + lxOff + sway2, ly, lr * 4.5, 0.14 * tubeAlpha, 1, true);
-    drawLantern(cx - lxOff + sway1, ly + Math.abs(sway1) * 0.12, lr, ax1, topY);
-    drawLantern(cx + lxOff + sway2, ly + Math.abs(sway2) * 0.12, lr, ax2, topY);
-
-    /* 引线 */
-    var leadLen = tubeH * 0.34;
-    ctx.strokeStyle = '#7a6238';
-    ctx.lineWidth = Math.max(1.6, tubeW * 0.055);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx, topY - 1);
-    ctx.quadraticCurveTo(cx + tubeW * 0.26, topY - leadLen * 0.6,
-                         cx + tubeW * 0.10, topY - leadLen);
-    ctx.stroke();
-    ctx.fillStyle = '#4a3520';
-    ctx.beginPath();
-    ctx.arc(cx + tubeW * 0.10, topY - leadLen, Math.max(2, tubeW * 0.07), 0, TAU);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  /* ---------------- 火把 ---------------- */
-  function updateTorch(dt) {
-    if (!torch.dragging) {
-      var tx = torch.rx * W;
-      var ty = torch.ry * H;
-      torch.x += (tx - torch.x) * Math.min(1, dt * 9);
-      torch.y += (ty - torch.y) * Math.min(1, dt * 9);
-    }
-    var target = computeTiltTarget();
-    torch.angle += (target - torch.angle) * Math.min(1, dt * 10);
-
-    if (!torch.dragging && unlocked) {
-      tryAutoFuseByTorch();
-    }
-
-    /* 持续飘散的小火星 */
-    if (Math.random() < dt * 13) {
-      var hh = torchHeight();
-      var fx = torch.x + Math.sin(-torch.angle) * hh * 0.95 + rand(-4, 4);
-      var fy = torch.y - Math.cos(torch.angle) * hh * 0.95 + rand(-4, 4);
-      sparks.push({
-        mode: 0,
-        x: fx, y: fy, px: fx, py: fy,
-        vx: rand(-0.45, 0.45),
-        vy: -0.45 - Math.random() * 1.4,
-        life: 1,
-        decay: 0.016 + Math.random() * 0.012,
-        size: 0.9 + Math.random() * 1.5,
-        hue: 30 + Math.random() * 22,
-        sat: 100,
-        light: 66 + Math.random() * 22,
-        grav: -0.006
-      });
-    }
-  }
-
-  function drawTorch(t) {
-    var h = torchHeight();
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = torchVisibleAlpha();
-
-    /* 贴地影子 */
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
-    ctx.beginPath();
-    ctx.ellipse(torch.x, torch.y + 1, h * 0.17, h * 0.055, 0, 0, TAU);
-    ctx.fill();
-
-    ctx.translate(torch.x, torch.y);
-    ctx.rotate(torch.angle);
-
-    var stickW = Math.max(4, h * 0.082);
-    var stickTop = -h * 0.68;
-    var headH = h * 0.26;
-    var headW = stickW * 2.8;
-    var headTop = stickTop - headH;
-    var headBottom = stickTop + headH * 0.24;
-
-    /* 火焰外的一圈暖光 */
-    drawSprite(glowWarm, 0, headTop - h * 0.28, h * 2.2,
-               0.30 + 0.05 * Math.sin(t * 8.3), 1, true);
-
-    /* 木柄 */
-    var stickGrad = ctx.createLinearGradient(-stickW, 0, stickW, 0);
-    stickGrad.addColorStop(0.00, '#1a0d04');
-    stickGrad.addColorStop(0.22, '#4d2e12');
-    stickGrad.addColorStop(0.46, '#8a5a2a');
-    stickGrad.addColorStop(0.62, '#a5713a');
-    stickGrad.addColorStop(0.80, '#4a2b10');
-    stickGrad.addColorStop(1.00, '#140902');
-    ctx.fillStyle = stickGrad;
-    ctx.beginPath();
-    ctx.moveTo(-stickW * 0.66, 0);
-    ctx.lineTo(stickW * 0.66, 0);
-    ctx.lineTo(stickW * 0.46, stickTop + 1);
-    ctx.lineTo(-stickW * 0.46, stickTop + 1);
-    ctx.closePath();
-    ctx.fill();
-
-    /* 木纹 */
-    ctx.strokeStyle = 'rgba(30, 14, 4, 0.34)';
-    ctx.lineWidth = Math.max(0.6, stickW * 0.12);
-    for (var i = 0; i < 3; i++) {
-      var gx = -stickW * 0.30 + i * stickW * 0.30;
-      ctx.beginPath();
-      ctx.moveTo(gx, -h * 0.06);
-      ctx.lineTo(gx * 0.86, stickTop + 4);
-      ctx.stroke();
-    }
-
-    /* 金箍 */
-    var collarH = Math.max(2.5, h * 0.055);
-    var collarGrad = ctx.createLinearGradient(-stickW * 0.6, 0, stickW * 0.6, 0);
-    collarGrad.addColorStop(0, '#5c3d10');
-    collarGrad.addColorStop(0.4, '#e0b455');
-    collarGrad.addColorStop(0.6, '#ffe7a0');
-    collarGrad.addColorStop(1, '#4a2f0c');
-    ctx.fillStyle = collarGrad;
-    ctx.fillRect(-stickW * 0.58, stickTop + 2, stickW * 1.16, collarH);
-
-    /* 火把头 */
-    var headGrad = ctx.createLinearGradient(-headW / 2, 0, headW / 2, 0);
-    headGrad.addColorStop(0.00, '#1e0c04');
-    headGrad.addColorStop(0.24, '#5c1e0c');
-    headGrad.addColorStop(0.50, '#a83a16');
-    headGrad.addColorStop(0.74, '#5c1e0c');
-    headGrad.addColorStop(1.00, '#180a03');
-    ctx.fillStyle = headGrad;
-    ctx.beginPath();
-    ctx.moveTo(-headW * 0.56, headBottom);
-    ctx.lineTo(headW * 0.56, headBottom);
-    ctx.lineTo(headW * 0.44, headTop);
-    ctx.lineTo(-headW * 0.44, headTop);
-    ctx.closePath();
-    ctx.fill();
-
-    /* 炭化横纹 */
-    ctx.strokeStyle = 'rgba(24, 8, 2, 0.52)';
-    ctx.lineWidth = Math.max(1, headH * 0.06);
-    for (var j = 1; j <= 3; j++) {
-      var ty = headTop + (headH * 0.95) * (j / 4);
-      var tw = headW * (0.44 + 0.10 * (j / 4));
-      ctx.beginPath();
-      ctx.moveTo(-tw, ty);
-      ctx.lineTo(tw, ty);
-      ctx.stroke();
-    }
-
-    /* 高光 */
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    var hh = ctx.createLinearGradient(-headW * 0.5, 0, headW * 0.1, 0);
-    hh.addColorStop(0, 'rgba(255, 150, 90, 0)');
-    hh.addColorStop(0.5, 'rgba(255, 160, 90, 0.20)');
-    hh.addColorStop(1, 'rgba(255, 150, 90, 0)');
-    ctx.fillStyle = hh;
-    ctx.fillRect(-headW * 0.5, headTop, headW * 0.6, headH);
-    ctx.restore();
-
-    drawFlame(0, headTop + 1, h * 0.46, t);
-    ctx.restore();
-  }
-
-  function drawFlame(cx, baseY, size, t) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-
-    var haloR = size * 1.55;
-    var halo = ctx.createRadialGradient(cx, baseY - size * 0.4, 0, cx, baseY - size * 0.4, haloR);
-    halo.addColorStop(0, 'rgba(255, 120, 30, 0.20)');
-    halo.addColorStop(0.55, 'rgba(255, 90, 20, 0.08)');
-    halo.addColorStop(1, 'rgba(255, 60, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, baseY - size * 0.4, haloR, 0, TAU);
-    ctx.fill();
-
-    var layers = [
-      { k: 1.00, inner: 'rgba(255, 96, 16, 0.58)', outer: 'rgba(255, 50, 0, 0)' },
-      { k: 0.80, inner: 'rgba(255, 150, 40, 0.76)', outer: 'rgba(255, 80, 10, 0)' },
-      { k: 0.58, inner: 'rgba(255, 210, 90, 0.84)', outer: 'rgba(255, 150, 40, 0)' },
-      { k: 0.36, inner: 'rgba(255, 250, 225, 0.94)', outer: 'rgba(255, 220, 130, 0)' }
-    ];
-
-    for (var i = 0; i < layers.length; i++) {
-      var L = layers[i];
-      var k = L.k;
-      var wob = Math.sin(t * (6.5 + i * 1.9) + i * 1.4) * size * 0.12 * k;
-      var stretch = 1 + Math.sin(t * (9 + i * 2.3) + i) * 0.14;
-      var px = cx + wob * (1 - k * 0.45);
-      var py = baseY - size * 0.42 * k;
-      var rx = size * 0.50 * k * (0.9 + 0.1 * Math.sin(t * 8 + i));
-      var ry = size * 0.78 * k * stretch;
-      var g = ctx.createRadialGradient(px, py + ry * 0.20, 0, px, py, Math.max(rx, ry));
-      g.addColorStop(0, L.inner);
-      g.addColorStop(0.55, L.inner);
-      g.addColorStop(1, L.outer);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(px, py, rx, ry, 0, 0, TAU);
-      ctx.fill();
-    }
-
-    /* 一点跳动的小火舌 */
-    var tipX = cx + Math.sin(t * 7.3) * size * 0.14;
-    var tipY = baseY - size * 1.12 + Math.sin(t * 11.4) * size * 0.09;
-    ctx.globalAlpha = 0.82;
-    ctx.fillStyle = 'rgba(255, 175, 55, 0.82)';
-    ctx.beginPath();
-    ctx.ellipse(tipX, tipY, size * 0.13, size * 0.24, 0, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  /* ---------------- 引线燃烧 ---------------- */
-  function startFuseBurn() {
-    if (fuseBurn.active) return false;
-    var m = tubeMetrics();
-    fuseBurn.active = true;
-    fuseBurn.progress = 0;
-    fuseBurn.cx = tubeCenterX();
-    fuseBurn.topY = m.topY;
-    fuseBurn.tubeW = m.topW;
-    fuseBurn.leadLen = m.tubeH * 0.34;
-    tubeEnergy = Math.max(tubeEnergy, 0.35);
-    Sound.fuse();
-    vibrate(8);
-    return true;
-  }
-
-  function updateFuseBurn(dt) {
-    if (!fuseBurn.active) return;
-
-    fuseBurn.progress += dt / FUSE_BURN_DURATION;
-    var p = Math.min(1, fuseBurn.progress);
-    var tw = fuseBurn.tubeW;
-    var tl = fuseBurn.leadLen;
-    var cx = fuseBurn.cx;
-    var ty = fuseBurn.topY;
-
-    var startX = cx, startY = ty - 1;
-    var ctrlX = cx + tw * 0.24, ctrlY = ty - tl * 0.6;
-    var endX = cx + tw * 0.10, endY = ty - tl;
-
-    var tBurn = 1 - p;
-    var qBurn = 1 - tBurn;
-    var burnX = qBurn * qBurn * startX + 2 * qBurn * tBurn * ctrlX + tBurn * tBurn * endX;
-    var burnY = qBurn * qBurn * startY + 2 * qBurn * tBurn * ctrlY + tBurn * tBurn * endY;
-
-    var count = 2 + Math.floor(Math.random() * 3);
-    for (var i = 0; i < count; i++) {
-      sparks.push({
-        mode: 0,
-        x: burnX + rand(-2.5, 2.5),
-        y: burnY + rand(-2.5, 2.5),
-        px: burnX, py: burnY,
-        vx: rand(-1.5, 1.5),
-        vy: -0.6 - Math.random() * 2.6,
-        life: 1,
-        decay: 0.022 + Math.random() * 0.018,
-        size: 1.3 + Math.random() * 2.2,
-        hue: 32 + Math.random() * 26,
-        sat: 100,
-        light: 62 + Math.random() * 24,
-        grav: 0.035
-      });
-    }
-    if (Math.random() < dt * 20) {
-      spawnSmoke(burnX + rand(-4, 4), burnY + rand(-3, 3), 1, 0.5);
-    }
-    tubeEnergy = Math.max(tubeEnergy, 0.30 + 0.30 * p);
-
-    if (fuseBurn.progress >= 1) {
-      fuseBurn.active = false;
-      tubeEnergy = 1;
-      fuseCompleted();
-    }
-  }
-
-  function drawFuseBurn() {
-    if (!fuseBurn.active) return;
-
-    var p = Math.min(1, fuseBurn.progress);
-    var tw = fuseBurn.tubeW;
-    var tl = fuseBurn.leadLen;
-    var cx = fuseBurn.cx;
-    var ty = fuseBurn.topY;
-
-    var startX = cx, startY = ty - 1;
-    var ctrlX = cx + tw * 0.24, ctrlY = ty - tl * 0.6;
-    var endX = cx + tw * 0.10, endY = ty - tl;
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = tubeAlpha;
-
-    var tStart = 1 - p;
-    var steps = 16;
-    ctx.lineCap = 'round';
-
-    /* 已经烧过的一段，暗红色余烬 */
-    ctx.strokeStyle = 'rgba(120, 44, 18, 0.55)';
-    ctx.lineWidth = Math.max(1.5, tw * 0.05);
-    ctx.beginPath();
-    for (var j = 0; j <= steps; j++) {
-      var tj = (j / steps) * tStart;
-      var qj = 1 - tj;
-      var jx = qj * qj * startX + 2 * qj * tj * ctrlX + tj * tj * endX;
-      var jy = qj * qj * startY + 2 * qj * tj * ctrlY + tj * tj * endY;
-      if (j === 0) ctx.moveTo(jx, jy);
-      else ctx.lineTo(jx, jy);
-    }
-    ctx.stroke();
-
-    /* 还在烧的那一段，橙色亮线 */
-    ctx.strokeStyle = 'rgba(255, 130, 40, 0.86)';
-    ctx.lineWidth = Math.max(2, tw * 0.07);
-    ctx.beginPath();
-    for (var i = 0; i <= steps; i++) {
-      var tt = tStart + (1 - tStart) * (i / steps);
-      var q = 1 - tt;
-      var px = q * q * startX + 2 * q * tt * ctrlX + tt * tt * endX;
-      var py = q * q * startY + 2 * q * tt * ctrlY + tt * tt * endY;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    var tBurn = 1 - p;
-    var qBurn = 1 - tBurn;
-    var burnX = qBurn * qBurn * startX + 2 * qBurn * tBurn * ctrlX + tBurn * tBurn * endX;
-    var burnY = qBurn * qBurn * startY + 2 * qBurn * tBurn * ctrlY + tBurn * tBurn * endY;
-
-    var flicker = 0.85 + Math.random() * 0.30;
-    var rad = Math.max(16, tw * 0.65) * flicker;
-    var grad = ctx.createRadialGradient(burnX, burnY, 0, burnX, burnY, rad);
-    grad.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
-    grad.addColorStop(0.35, 'rgba(255, 200, 90, 0.78)');
-    grad.addColorStop(0.70, 'rgba(255, 110, 30, 0.38)');
-    grad.addColorStop(1, 'rgba(255, 70, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(burnX, burnY, rad, 0, TAU);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  /* ---------------- 烟 ---------------- */
-  function spawnSmoke(x, y, count, power) {
-    for (var i = 0; i < count; i++) {
-      smoke.push({
-        x: x + rand(-4, 4),
-        y: y + rand(-4, 4),
-        vx: rand(-0.20, 0.20) * (power || 1),
-        vy: -rand(0.35, 0.90) * (power || 1),
-        r: rand(5, 12),
-        grow: rand(0.45, 1.0),
-        life: 1,
-        decay: rand(0.32, 0.52),
-        alpha: rand(0.10, 0.22),
-        ph: Math.random() * TAU
-      });
-    }
-  }
-
-  function updateSmoke(dt, t) {
-    for (var i = smoke.length - 1; i >= 0; i--) {
-      var s = smoke[i];
-      s.life -= s.decay * dt;
-      if (s.life <= 0) {
-        removeAt(smoke, i);
-        continue;
-      }
-      s.x += (s.vx + Math.sin(t * 1.7 + s.ph) * 0.12) * dt * 60 * 0.16;
-      s.y += s.vy * dt * 60 * 0.16;
-      s.r += s.grow * dt * 12;
-    }
-  }
-
-  function drawSmoke() {
-    if (!smoke.length) return;
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-over';
-    for (var i = 0; i < smoke.length; i++) {
-      var s = smoke[i];
-      var a = s.alpha * Math.min(1, s.life * 1.4);
-      if (a <= 0.005) continue;
-      ctx.globalAlpha = a;
-      ctx.drawImage(smokeSprite, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
-    }
-    ctx.restore();
-  }
-
-  /* ---------------- 升空的火球 ---------------- */
   function spawnFireball(o) {
     fireballs.push({
       x: o.startX, y: o.startY,
@@ -2299,9 +1372,10 @@
       endX: o.endX, endY: o.endY,
       t: 0,
       dur: o.dur || 2.0,
-      size: o.size || Math.max(28, H * 0.048),
+      size: o.size || Math.max(26, H * 0.044),
       trailAccum: 0,
-      onArrive: o.onArrive || null
+      onArrive: o.onArrive || null,
+      tint: o.tint || 'gold'
     });
   }
 
@@ -2322,7 +1396,7 @@
         for (var j = 0; j < 2; j++) {
           var ox = fb.x + rand(-1, 1) * fb.size * 0.40;
           var oy = fb.y + rand(-1, 1) * fb.size * 0.40;
-          sparks.push({
+          var spark = {
             mode: 0,
             x: ox, y: oy, px: ox, py: oy,
             vx: rand(-1.1, 1.1),
@@ -2334,7 +1408,13 @@
             sat: 100,
             light: 62 + Math.random() * 25,
             grav: 0.025
-          });
+          };
+          if (fb.tint === 'wish') {
+            spark.hue = 42 + Math.random() * 12;
+            spark.light = 72 + Math.random() * 18;
+            spark.size = 1.4 + Math.random() * 2.6;
+          }
+          sparks.push(spark);
         }
       }
 
@@ -2353,11 +1433,15 @@
       var fb = fireballs[i];
       var flicker = 0.9 + Math.sin(elapsed * 15) * 0.1;
       var coreSize = fb.size * flicker;
+      var warmMid = fb.tint === 'wish' ? 'rgba(255, 190, 140, 0.55)'
+                                      : 'rgba(255, 130, 50, 0.22)';
+      var warmCore = fb.tint === 'wish' ? 'rgba(255, 255, 240, 1)'
+                                       : 'rgba(255, 245, 200, 1)';
 
       var haloR = coreSize * 4.2;
       var hg = fxCtx.createRadialGradient(fb.x, fb.y, 0, fb.x, fb.y, haloR);
-      hg.addColorStop(0, 'rgba(255, 210, 120, 0.55)');
-      hg.addColorStop(0.35, 'rgba(255, 130, 50, 0.22)');
+      hg.addColorStop(0, 'rgba(255, 210, 120, ' + (fb.tint === 'wish' ? 0.38 : 0.55) + ')');
+      hg.addColorStop(0.35, warmMid);
       hg.addColorStop(1, 'rgba(255, 60, 0, 0)');
       fxCtx.fillStyle = hg;
       fxCtx.beginPath();
@@ -2366,8 +1450,8 @@
 
       var midR = coreSize * 1.75;
       var mg = fxCtx.createRadialGradient(fb.x, fb.y, 0, fb.x, fb.y, midR);
-      mg.addColorStop(0, 'rgba(255, 245, 200, 0.90)');
-      mg.addColorStop(0.5, 'rgba(255, 170, 60, 0.55)');
+      mg.addColorStop(0, warmCore);
+      mg.addColorStop(0.5, warmMid);
       mg.addColorStop(1, 'rgba(255, 90, 20, 0)');
       fxCtx.fillStyle = mg;
       fxCtx.beginPath();
@@ -2379,9 +1463,9 @@
         fb.x, fb.y, coreSize
       );
       cg.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      cg.addColorStop(0.35, 'rgba(255, 245, 200, 1)');
-      cg.addColorStop(0.7, 'rgba(255, 180, 70, 1)');
-      cg.addColorStop(1, 'rgba(255, 100, 20, 0.75)');
+      cg.addColorStop(0.35, warmCore);
+      cg.addColorStop(0.7, 'rgba(255, 190, 90, 1)');
+      cg.addColorStop(1, 'rgba(255, 110, 30, 0.75)');
       fxCtx.fillStyle = cg;
       fxCtx.beginPath();
       fxCtx.arc(fb.x, fb.y, coreSize, 0, TAU);
@@ -2394,10 +1478,20 @@
      06. 普通烟花：火箭、花型、粒子更新
      ============================================================ */
 
+  /* 普通烟花的类型池。雪人 / 柠檬主题占一半以上，经典花型也尽量多。 */
+  var ORDINARY_TYPES = [
+    'lemon', 'snowman', 'lemonSlice', 'snowmanHat', 'lemonFizz', 'snowCrystal',
+    'lemon', 'snowman', 'lemonSlice', 'snowmanHat', 'lemonFizz', 'snowCrystal',
+    'lemon', 'snowman',
+    'peony', 'peony', 'willow', 'willow', 'ring', 'ring',
+    'double', 'sparkle', 'sparkle', 'chrysanthemum', 'chrysanthemum',
+    'palm', 'fan', 'crossette', 'strobe', 'willow'
+  ];
+  var typeBag = [];
+
   function pickTypeFromBag() {
-    if (typeBagMode !== currentMode || typeBag.length === 0) {
-      typeBagMode = currentMode;
-      typeBag = MODE_BAGS[currentMode % MODE_BAGS.length].slice();
+    if (typeBag.length === 0) {
+      typeBag = ORDINARY_TYPES.slice();
       shuffle(typeBag);
     }
     return typeBag.pop();
@@ -2482,8 +1576,11 @@
     Sound.explode(type, panFor(x), st);
 
     if (type === 'lemon') { spawnLemon(x, y); return; }
+    if (type === 'lemonSlice') { spawnLemonSlice(x, y); return; }
+    if (type === 'lemonFizz') { explodeLemonFizz(x, y, hue); return; }
     if (type === 'snowman') { spawnSnowman(x, y); return; }
-    if (type === 'heart') { spawnHeart(x, y); return; }
+    if (type === 'snowmanHat') { spawnSnowmanHat(x, y); return; }
+    if (type === 'snowCrystal') { spawnSnowCrystal(x, y); return; }
     if (type === 'double') {
       explodePeony(x, y, hue, 1.0);
       explodePeony(x, y, (hue + 180) % 360, 0.55);
@@ -2492,6 +1589,11 @@
     if (type === 'willow') { explodeWillow(x, y, hue); return; }
     if (type === 'ring') { explodeRing(x, y, hue); return; }
     if (type === 'sparkle') { explodeSparkle(x, y); return; }
+    if (type === 'chrysanthemum') { explodeChrysanthemum(x, y, hue); return; }
+    if (type === 'palm') { explodePalm(x, y, hue); return; }
+    if (type === 'fan') { explodeFan(x, y, hue); return; }
+    if (type === 'crossette') { explodeCrossette(x, y, hue); return; }
+    if (type === 'strobe') { explodeStrobe(x, y, hue); return; }
     explodePeony(x, y, hue, 1.0);
   }
 
@@ -2626,6 +1728,274 @@
     }
   }
 
+  function explodeChrysanthemum(x, y, hue) {
+    var power = Math.max(2.1, H * 0.0082);
+    var i, ang, sp;
+
+    /* 三层花瓣：越外越亮、越细，越长 */
+    var layers = [
+      { n: 64, k: 1.00, decay: 0.0045, size: 1.05, light: 66 },
+      { n: 46, k: 0.70, decay: 0.0060, size: 0.90, light: 78 },
+      { n: 26, k: 0.38, decay: 0.0085, size: 0.72, light: 92 }
+    ];
+    for (var li = 0; li < layers.length; li++) {
+      var L = layers[li];
+      for (i = 0; i < L.n; i++) {
+        ang = (i / L.n) * TAU + rand(-0.06, 0.06) + li * 0.23;
+        sp = power * L.k * (0.82 + Math.random() * 0.34);
+        sparks.push({
+          mode: 0,
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          life: 1,
+          decay: L.decay + Math.random() * 0.0025,
+          size: Math.max(1.2, H * 0.0027) * L.size * (0.75 + Math.random() * 0.45),
+          hue: hue + rand(-12, 12) + li * 14,
+          sat: 100,
+          light: L.light + Math.random() * 12,
+          grav: 0.042 + li * 0.008,
+          twinkle: Math.random() < 0.22,
+          twSpeed: 9 + Math.random() * 9,
+          twPhase: Math.random() * TAU
+        });
+      }
+    }
+    /* 花心 */
+    for (i = 0; i < 18; i++) {
+      ang = Math.random() * TAU;
+      sp = power * (0.12 + Math.random() * 0.18);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.016 + Math.random() * 0.01,
+        size: Math.max(1.2, H * 0.0024) * (0.6 + Math.random() * 0.5),
+        hue: 48, sat: 35, light: 95,
+        grav: 0.012
+      });
+    }
+  }
+
+  function explodePalm(x, y, hue) {
+    var power = Math.max(2.0, H * 0.0078);
+    var i, ang, sp;
+    /* 掌心的金色叶子：向上、长尾、慢慢垂落 */
+    for (i = 0; i < 46; i++) {
+      ang = -PI + 0.16 + ((i + rand(-0.35, 0.35)) / 46) * (PI - 0.32);
+      sp = power * (0.55 + Math.random() * 0.62);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp * 0.90,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.0040 + Math.random() * 0.0024,
+        size: Math.max(1.6, H * 0.0034) * (0.72 + Math.random() * 0.62),
+        hue: 42 + rand(-6, 8),
+        sat: 100,
+        light: 62 + Math.random() * 24,
+        grav: 0.068,
+        twinkle: Math.random() < 0.16,
+        twSpeed: 7 + Math.random() * 8,
+        twPhase: Math.random() * TAU
+      });
+    }
+    /* 下方零星的碎金 */
+    for (i = 0; i < 22; i++) {
+      ang = rand(0.1, PI - 0.1);
+      sp = power * (0.25 + Math.random() * 0.45);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.011 + Math.random() * 0.006,
+        size: Math.max(1.0, H * 0.0022) * (0.6 + Math.random() * 0.5),
+        hue: hue + rand(-8, 8), sat: 100,
+        light: 70 + Math.random() * 20,
+        grav: 0.05
+      });
+    }
+  }
+
+  function explodeFan(x, y, hue) {
+    var power = Math.max(2.0, H * 0.0082);
+    var i, ang, sp;
+    /* 向上的扇形 */
+    for (i = 0; i < 70; i++) {
+      ang = -PI * 0.96 + (i / 69) * (PI * 0.92) + rand(-0.025, 0.025);
+      sp = power * (0.58 + Math.random() * 0.42);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.006,
+        size: Math.max(1.2, H * 0.0026) * (0.65 + Math.random() * 0.7),
+        hue: hue + rand(-8, 10), sat: 100,
+        light: 64 + Math.random() * 24,
+        grav: 0.036,
+        twinkle: Math.random() < 0.24,
+        twSpeed: 12 + Math.random() * 12,
+        twPhase: Math.random() * TAU
+      });
+    }
+    /* 扇骨 */
+    for (i = 0; i < 14; i++) {
+      ang = -PI * 0.90 + (i / 13) * (PI * 0.80);
+      sp = power * 0.95;
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.006 + Math.random() * 0.003,
+        size: Math.max(1.4, H * 0.0030),
+        hue: 48, sat: 30, light: 95,
+        grav: 0.020
+      });
+    }
+  }
+
+  function miniBurst(x, y, hue, power) {
+    var n = 24;
+    for (var i = 0; i < n; i++) {
+      var ang = (i / n) * TAU + Math.random() * 0.2;
+      var sp = power * (0.45 + Math.random() * 0.75);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.010,
+        size: Math.max(1.1, H * 0.0024) * (0.65 + Math.random() * 0.6),
+        hue: hue + rand(-12, 12), sat: 100,
+        light: 76 + Math.random() * 16,
+        grav: 0.030,
+        twinkle: Math.random() < 0.3,
+        twSpeed: 16 + Math.random() * 14,
+        twPhase: Math.random() * TAU
+      });
+    }
+  }
+
+  function explodeCrossette(x, y, hue) {
+    var power = Math.max(1.9, H * 0.0072);
+    var clusters = 7;
+    var i, ang;
+
+    /* 先炸开七颗亮星，再在它们飞出去的位置各自开一朵小花 */
+    for (i = 0; i < clusters; i++) {
+      ang = (i / clusters) * TAU + 0.18;
+      var sp = power * (0.78 + Math.random() * 0.16);
+      for (var j = 0; j < 4; j++) {
+        sparks.push({
+          mode: 0,
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(ang + rand(-0.04, 0.04)) * sp * (0.94 + j * 0.04),
+          vy: Math.sin(ang + rand(-0.04, 0.04)) * sp * (0.94 + j * 0.04),
+          life: 1,
+          decay: 0.012 + Math.random() * 0.004,
+          size: Math.max(1.4, H * 0.0032) * (0.9 + Math.random() * 0.4),
+          hue: 46 + rand(-10, 10), sat: 90,
+          light: 82 + Math.random() * 12,
+          grav: 0.026
+        });
+      }
+      (function (a, dist, index) {
+        setTimeout(function () {
+          if (document.hidden) return;
+          miniBurst(x + Math.cos(a) * dist, y + Math.sin(a) * dist,
+                    (hue + index * 37) % 360, power * 0.34);
+        }, 330 + index * 18);
+      })(ang, power * 1.15, i);
+    }
+  }
+
+  function explodeStrobe(x, y, hue) {
+    var n = 118;
+    var power = Math.max(1.8, H * 0.0060);
+    for (var i = 0; i < n; i++) {
+      var ang = Math.random() * TAU;
+      var sp = power * (0.25 + Math.random() * 0.95);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        life: 1,
+        decay: 0.0050 + Math.random() * 0.0080,
+        size: Math.max(1.1, H * 0.0026) * (0.55 + Math.random() * 0.9),
+        hue: 45 + rand(-8, 12),
+        sat: 25 + Math.random() * 65,
+        light: 86 + Math.random() * 12,
+        grav: 0.011,
+        twinkle: Math.random() < 0.92,
+        twSpeed: 24 + Math.random() * 22,
+        twPhase: Math.random() * TAU
+      });
+    }
+  }
+
+  function explodeLemonFizz(x, y, hue) {
+    var power = Math.max(1.9, H * 0.0070);
+    var i, ang, sp;
+    for (i = 0; i < 70; i++) {
+      ang = (i / 70) * TAU + rand(-0.1, 0.1);
+      sp = power * (0.35 + Math.random() * 0.75);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 0.25,
+        life: 1,
+        decay: 0.010 + Math.random() * 0.008,
+        size: Math.max(1.1, H * 0.0025) * (0.65 + Math.random() * 0.6),
+        hue: 48 + rand(-5, 5), sat: 100,
+        light: 64 + Math.random() * 22,
+        grav: 0.030,
+        twinkle: Math.random() < 0.36,
+        twSpeed: 10 + Math.random() * 10,
+        twPhase: Math.random() * TAU
+      });
+    }
+    for (i = 0; i < 32; i++) {
+      ang = Math.random() * TAU;
+      sp = power * (0.25 + Math.random() * 0.5);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 0.45,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.008,
+        size: Math.max(1.0, H * 0.0022) * (0.5 + Math.random() * 0.5),
+        hue: 132 + rand(-8, 8), sat: 78,
+        light: 64 + Math.random() * 16,
+        grav: 0.018
+      });
+    }
+    for (i = 0; i < 24; i++) {
+      ang = Math.random() * TAU;
+      sp = power * (0.18 + Math.random() * 0.36);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 0.55,
+        life: 1,
+        decay: 0.010 + Math.random() * 0.008,
+        size: Math.max(1.2, H * 0.0032) * (0.6 + Math.random() * 0.5),
+        hue: 50, sat: 40, light: 96,
+        grav: 0.010
+      });
+    }
+  }
+
   function pushShapeSpark(ox, oy, tx, ty, opt) {
     var a = Math.random() * TAU;
     var r = Math.random() * (opt.spread || 0);
@@ -2643,39 +2013,6 @@
       fadeStart: opt.fadeStart != null ? opt.fadeStart : 0.72,
       fadeEnd: opt.fadeEnd != null ? opt.fadeEnd : 1.52
     });
-  }
-
-  function spawnHeart(x, y, hue) {
-    var n = 68;
-    var scale = Math.max(2.2, H * 0.0045);
-    for (var i = 0; i < n; i++) {
-      var t = (i / n) * TAU;
-      var hx = 16 * Math.pow(Math.sin(t), 3);
-      var hyy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) -
-                  2 * Math.cos(3 * t) - Math.cos(4 * t));
-      var tx = x + hx * scale;
-      var ty = y + (hyy - 2.5) * scale;
-      pushShapeSpark(x, y, tx, ty, {
-        speed: 1.55 + Math.random() * 0.45,
-        size: Math.max(1.2, H * 0.0028) * (0.7 + Math.random() * 0.6),
-        hue: 342 + rand(-9, 9), sat: 88 + Math.random() * 12,
-        light: 66 + Math.random() * 20,
-        spread: 0.8 * scale,
-        fadeStart: 0.80, fadeEnd: 1.62
-      });
-    }
-    /* 几粒白芯，像心口亮了一下 */
-    for (var k = 0; k < 10; k++) {
-      var a = Math.random() * TAU;
-      var rr = Math.random() * scale * 4;
-      pushShapeSpark(x, y, x + Math.cos(a) * rr, y + Math.sin(a) * rr, {
-        speed: 1.35 + Math.random() * 0.3,
-        size: Math.max(1.0, H * 0.0022),
-        hue: 350, sat: 30, light: 92,
-        spread: scale * 0.6,
-        fadeStart: 0.82, fadeEnd: 1.60
-      });
-    }
   }
 
   function spawnLemon(x, y) {
@@ -2770,7 +2107,7 @@
     }
   }
 
-  function spawnSnowman(x, y) {
+  function spawnSnowman(x, y, withHat) {
     var scale = Math.max(2.0, H * 0.0042);
     var R = 11 * scale;
     var bodyCY = y + R * 0.55;
@@ -2878,6 +2215,151 @@
     /* 两颗透着冰蓝的亮点，像雪人偷偷笑了一下 */
     P(x - bodyRX * 0.34, bodyCY - bodyRY * 0.50, 195, 22, 97, 0.62, R * 0.02);
     P(x + bodyRX * 0.36, bodyCY - bodyRY * 0.38, 195, 22, 97, 0.58, R * 0.02);
+
+    /* 戴帽雪人：红色针织帽 + 白色帽边 + 白绒球 */
+    if (withHat) {
+      var hatBaseY = headCY - headRY * 0.96;
+      var hatTopY = headCY - headRY * 1.62;
+      var brimW = headRX * 0.68;
+      for (i = 0; i < 18; i++) {
+        var bu = i / 17;
+        P(x - brimW + bu * brimW * 2,
+          hatBaseY + Math.sin(bu * PI) * (-R * 0.025),
+          208, 12, 96, 0.92, R * 0.012);
+      }
+      var hatW = headRX * 0.56;
+      for (var row = 0; row < 5; row++) {
+        var rf = row / 4;
+        var hw = hatW * (0.92 - 0.58 * rf);
+        var hy = hatBaseY - (hatBaseY - hatTopY) * rf;
+        for (var hk = 0; hk < 8; hk++) {
+          var hp = hk / 7;
+          P(x - hw + hp * hw * 2, hy, 0, 86, 46, 0.95, R * 0.015);
+        }
+      }
+      for (i = 0; i < 8; i++) {
+        t = (i / 8) * TAU;
+        P(x + Math.cos(t) * R * 0.085, hatTopY - R * 0.10 + Math.sin(t) * R * 0.085,
+          208, 12, 98, 0.85, R * 0.01);
+      }
+      P(x, hatTopY - R * 0.10, 208, 10, 98, 0.9, R * 0.01);
+    }
+  }
+
+  function spawnSnowmanHat(x, y) {
+    spawnSnowman(x, y, true);
+  }
+
+  function spawnLemonSlice(x, y) {
+    var scale = Math.max(0.95, H * 0.00115);
+    var baseSize = Math.max(1.0, H * 0.0024);
+    var FADE = { fadeStart: 0.72, fadeEnd: 1.52 };
+
+    function P(px, py, hue, sat, light, sizeMul, spread) {
+      pushShapeSpark(x, y, x + (px - 70) * scale, y + (py - 66) * scale, {
+        speed: 1.02 + Math.random() * 0.28,
+        size: baseSize * (sizeMul == null ? 0.85 : sizeMul) * (0.75 + Math.random() * 0.35),
+        hue: hue, sat: sat, light: light,
+        spread: (spread == null ? 1.2 : spread) * scale,
+        fadeStart: FADE.fadeStart, fadeEnd: FADE.fadeEnd
+      });
+    }
+
+    var i, j, ang, rad;
+
+    /* 一整个柠檬切片的果肉：比整颗柠檬更透亮 */
+    for (i = 0; i < 90; i++) {
+      var fa = Math.random() * TAU;
+      var fr = Math.sqrt(Math.random()) * 0.78;
+      P(70 + Math.cos(fa) * 43 * fr, 66 + Math.sin(fa) * 43 * fr,
+        48 + rand(-4, 5), 100, 56 + Math.random() * 16, 0.48, 0.9);
+    }
+    /* 外皮 */
+    for (i = 0; i < 72; i++) {
+      ang = (i / 72) * TAU;
+      P(70 + Math.cos(ang) * 46, 66 + Math.sin(ang) * 46,
+        49 + rand(-4, 4), 100, 70 + Math.random() * 16, 1.12, 0.8);
+    }
+    /* 白瓤 */
+    for (i = 0; i < 50; i++) {
+      ang = (i / 50) * TAU;
+      P(70 + Math.cos(ang) * 42, 66 + Math.sin(ang) * 42,
+        48, 26, 95, 0.85, 0.6);
+    }
+    /* 八道果瓣的线 */
+    for (i = 0; i < 8; i++) {
+      ang = (i / 8) * TAU + PI / 8;
+      for (j = 1; j <= 5; j++) {
+        rad = (j / 6) * 39;
+        P(70 + Math.cos(ang) * rad, 66 + Math.sin(ang) * rad,
+          52, 50, 93, 0.70, 0.5);
+      }
+    }
+    /* 果心 */
+    P(70, 66, 50, 55, 96, 1.1, 0.2);
+    P(70, 66, 48, 100, 86, 0.8, 0.2);
+    /* 顶部小叶子，保持“柠檬”的身份 */
+    var leaf = [[96, 28], [104, 20], [112, 18], [108, 26], [101, 33]];
+    for (i = 0; i < leaf.length; i++) P(leaf[i][0], leaf[i][1], 136, 78, 50, 0.95, 0.4);
+    /* 几粒亮晶晶的糖霜 */
+    for (i = 0; i < 18; i++) {
+      ang = Math.random() * TAU;
+      rad = 12 + Math.random() * 34;
+      P(70 + Math.cos(ang) * rad, 66 + Math.sin(ang) * rad,
+        55, 35, 98, 0.6, 0.8);
+    }
+  }
+
+  function spawnSnowCrystal(x, y) {
+    var scale = Math.max(0.95, H * 0.00115);
+    var baseSize = Math.max(1.0, H * 0.0024);
+    var FADE = { fadeStart: 0.76, fadeEnd: 1.58 };
+    var i, arm, k, a, r;
+
+    function P(px, py, sizeMul, light, spread) {
+      pushShapeSpark(x, y, px, py, {
+        speed: 1.04 + Math.random() * 0.28,
+        size: baseSize * (sizeMul == null ? 0.85 : sizeMul) * (0.75 + Math.random() * 0.35),
+        hue: 200 + rand(-5, 5), sat: 20, light: light || 94,
+        spread: (spread == null ? 1.0 : spread) * scale,
+        fadeStart: FADE.fadeStart, fadeEnd: FADE.fadeEnd
+      });
+    }
+
+    /* 六条主枝 */
+    for (arm = 0; arm < 6; arm++) {
+      a = arm * PI / 3 + PI / 6;
+      for (k = 1; k <= 9; k++) {
+        r = (k / 9) * 45 * scale;
+        P(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.0, 94 + Math.random() * 5, 0.6);
+      }
+      /* 每条主枝上的两组小分叉 */
+      var forks = [0.46, 0.74];
+      for (var f = 0; f < forks.length; f++) {
+        var br = forks[f] * 45 * scale;
+        var bx = x + Math.cos(a) * br;
+        var by = y + Math.sin(a) * br;
+        for (var side = -1; side <= 1; side += 2) {
+          var ba = a + side * PI / 3;
+          for (k = 1; k <= 4; k++) {
+            var bl = (k / 4) * (forks[f] === 0.46 ? 13 : 10) * scale;
+            P(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl,
+              0.8, 96, 0.4);
+          }
+        }
+      }
+    }
+    /* 六角星的中心 */
+    for (i = 0; i < 12; i++) {
+      a = (i / 12) * TAU;
+      P(x + Math.cos(a) * 6 * scale, y + Math.sin(a) * 6 * scale, 0.85, 98, 0.2);
+    }
+    /* 一点点飘散的冰晶 */
+    for (i = 0; i < 14; i++) {
+      a = Math.random() * TAU;
+      r = (48 + Math.random() * 16) * scale;
+      P(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.55, 97, 0.7);
+    }
   }
 
   /* 粒子更新：mode 0 受重力和空气阻力，mode 1 朝目标点聚拢。
@@ -2962,7 +2444,9 @@
       fxCtx.arc(s.x, s.y, radius, 0, TAU);
       fxCtx.fill();
 
-      if (alpha > 0.22) {
+      /* 只有自由飞散的粒子带拖尾；组成雪人/柠檬/雪花的粒子保持点状，
+         形状才清楚，不会在成型时糊成一团。 */
+      if (s.mode !== 1 && alpha > 0.22) {
         fxCtx.globalAlpha = alpha * 0.5;
         fxCtx.strokeStyle = col;
         fxCtx.lineWidth = Math.max(0.8, s.size * 0.8);
@@ -3681,46 +3165,8 @@
     spawnGiantLemon(lemonCX, lemonCY, sL, originX, originY);
     spawnGiantSnowman(snowCX, snowCY, R, originX, originY);
 
-    /* 两个人中间偏上方的一颗小爱心 */
-    var heartX = W * 0.5 + (lemonW - snowW) / 2;
-    var heartY = bottomY - 2.58 * R;
-    spawnGiantHeart(heartX, heartY, base / 120);
-
-    giantUntil = performance.now() + 3200;
     finaleFlash = Math.max(finaleFlash, 0.20);
     Sound.giantChime();
-    vibrate(11);
-  }
-
-  function spawnGiantHeart(cx, cy, unit) {
-    var scale = Math.max(0.85, 16 * unit * 0.085);
-    var n = 46;
-    for (var i = 0; i < n; i++) {
-      var t = (i / n) * TAU;
-      var hx = 16 * Math.pow(Math.sin(t), 3);
-      var hyy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) -
-                  2 * Math.cos(3 * t) - Math.cos(4 * t));
-      pushShapeSpark(cx, cy, cx + hx * scale, cy + (hyy - 2.5) * scale, {
-        speed: 0.92 + Math.random() * 0.24,
-        size: Math.max(1.1, H * 0.0025) * (0.75 + Math.random() * 0.45),
-        hue: 345 + rand(-6, 6), sat: 85,
-        light: 68 + Math.random() * 18,
-        spread: scale * 0.10,
-        fadeStart: 0.72, fadeEnd: 2.15
-      });
-    }
-    /* 心口一点亮 */
-    for (var k = 0; k < 8; k++) {
-      var a = Math.random() * TAU;
-      var r = Math.random() * scale * 2.2;
-      pushShapeSpark(cx, cy, cx + Math.cos(a) * r, cy + Math.sin(a) * r, {
-        speed: 0.95 + Math.random() * 0.2,
-        size: Math.max(1.0, H * 0.0022),
-        hue: 348, sat: 40, light: 92,
-        spread: scale * 0.4,
-        fadeStart: 0.72, fadeEnd: 2.10
-      });
-    }
   }
 
   function spawnGiantLemon(cx, cy, scale, originX, originY) {
@@ -3931,15 +3377,14 @@
   }
 
   /* ============================================================
-     09. 场次调度：引线、升空火球、三个模式、自动烟花
+     09. 演出调度：大烟花、愿望、普通烟花的自动出场
      ============================================================ */
 
   var autoShowReadyAt = 0;
-  var nextAuto = 1.8;
+  var nextAuto = 1.2;
 
   function anyOverlayOpen() {
-    return (dom.letterLayer && dom.letterLayer.classList.contains('open')) ||
-           (dom.wishLayer && dom.wishLayer.classList.contains('open'));
+    return !!(dom.wishLayer && dom.wishLayer.classList.contains('open'));
   }
 
   function isTextBusy() {
@@ -3947,7 +3392,7 @@
   }
 
   function isShowRunning() {
-    return show.busy || fuseBurn.active;
+    return show.busy;
   }
 
   function isPublicBusy() {
@@ -3968,56 +3413,16 @@
     if (anyOverlayOpen()) return;
     if (!unlocked) return;
     if (performance.now() < autoShowReadyAt) return;
-    if (isShowRunning() || isTextBusy() || fireballs.length > 0 || wishPending) return;
+    if (isPublicBusy()) return;
 
     clearAutoShow();
-    currentMode = 0;
-    tryIgniteFuse(true);
+    startBigShow('auto');
   }
 
   function armAutoShow(delay) {
     if (!autoShowPending) return;
     autoShowReadyAt = performance.now() + (delay == null ? 0 : delay);
-    if (!autoPollTimer) autoPollTimer = setInterval(autoPollTick, 320);
-  }
-
-  /* 火把自己凑到引线旁边时，也会悄悄点燃。 */
-  function tryAutoFuseByTorch() {
-    if (!unlocked) return;
-    if (isShowRunning() || isTextBusy() || fireballs.length > 0) return;
-    var m = tubeMetrics();
-    var leadX = tubeCenterX() + m.topW * 0.10;
-    var leadY = m.topY - m.tubeH * 0.34;
-    var flameX = torch.x + Math.sin(-torch.angle) * torchHeight() * 1.1;
-    var flameY = torch.y - Math.cos(torch.angle) * torchHeight() * 1.1;
-    var dx = flameX - leadX;
-    var dy = flameY - leadY;
-    if (dx * dx + dy * dy < 48 * 48) {
-      tryIgniteFuse(false);
-    }
-  }
-
-  function tryIgniteFuse(auto) {
-    if (!unlocked) {
-      if (!auto) showLockedToast();
-      return false;
-    }
-    if (isShowRunning() || fireballs.length > 0 || wishPending) {
-      if (!auto) showToast('等这一场烟花落完');
-      return false;
-    }
-    if (isTextBusy()) {
-      if (!auto) showToast('等这句话写完');
-      return false;
-    }
-    clearAutoShow();
-    hideHint();
-    return startFuseBurn();
-  }
-
-  /* 引线烧到尽头后由这里接手。 */
-  function fuseCompleted() {
-    launchShowBall(currentMode, 'fuse');
+    if (!autoPollTimer) autoPollTimer = setInterval(autoPollTick, 300);
   }
 
   function showEndAtHud(showHud) {
@@ -4027,59 +3432,51 @@
     }
   }
 
-  function launchShowBall(modeIndex, source) {
+  /* 大烟花：火球从画面下方升空，先写“元旦快乐”，再让大柠檬和大雪人同框。 */
+  function startBigShow(source) {
     if (!unlocked) {
       if (source !== 'auto') showLockedToast();
       return false;
     }
-    if (show.busy || fuseBurn.active) {
-      if (source !== 'auto') showToast('等这一场烟花落完');
-      return false;
-    }
-    if (isTextBusy() || fireballs.length > 0 || wishPending) {
-      if (source !== 'auto') showToast('等这一刻先落定');
+    if (isPublicBusy()) {
+      if (source !== 'auto') showToast('等这一幕落完');
       return false;
     }
 
     clearAutoShow();
     hideHint();
 
-    modeIndex = modeIndex % SHOW_MODES.length;
-    currentMode = modeIndex;
-    show.mode = modeIndex;
     show.busy = true;
     show.token++;
     var token = show.token;
 
-    var endX = W * 0.5 + rand(-0.025, 0.025) * W;
-    var endY = H * 0.27 + rand(-0.012, 0.012) * H;
-    var flight = 1.8 + Math.random() * 0.4;
+    var endX = W * 0.5 + rand(-0.02, 0.02) * W;
+    var endY = H * 0.27 + rand(-0.010, 0.010) * H;
+    var flight = 1.65 + Math.random() * 0.35;
 
     spawnFireball({
-      startX: tubeCenterX(),
-      startY: groundBaseY() - Math.max(50, H * 0.07),
+      startX: W * 0.5,
+      startY: H + Math.max(24, H * 0.04),
       endX: endX,
       endY: endY,
       dur: flight,
-      size: Math.max(28, H * 0.048),
+      size: Math.max(26, H * 0.046),
+      tint: 'gold',
       onArrive: function () {
-        onShowArrive(modeIndex, token, endX, endY);
+        onBigShowArrive(token, endX, endY);
       }
     });
 
     show.safetyTimer = setTimeout(function () {
-      if (show.token === token && show.busy) {
-        releaseShow();
-      }
-    }, (flight + SHOW_DURATIONS[modeIndex] + 4) * 1000);
+      if (show.token === token && show.busy) releaseShow();
+    }, (flight + BIG_SHOW_DURATION + 4) * 1000);
 
-    Sound.launch(panFor(tubeCenterX()), 0.9);
-    tubeEnergy = 1;
+    Sound.launch(0, 0.85);
     if (typeof refreshControls === 'function') refreshControls();
     return true;
   }
 
-  function onShowArrive(modeIndex, token, x, y) {
+  function onBigShowArrive(token, x, y) {
     if (show.token !== token || !show.busy) return;
     if (show.safetyTimer) {
       clearTimeout(show.safetyTimer);
@@ -4087,53 +3484,22 @@
     }
 
     showEndAtHud(true);
-    finaleFlash = Math.max(finaleFlash, 0.34);
+    finaleFlash = Math.max(finaleFlash, 0.36);
 
-    if (modeIndex === 0) {
-      /* 元旦快乐：先写字，再让柠檬和雪人从字的下方浮出来 */
-      enqueueTextShow(FINALE_TEXT, x, y, {
-        onStart: function () {
-          setTimeout(function () {
-            if (show.token === token && show.busy) {
-              triggerGiantCharacters(x, y);
-            }
-          }, (textFx.flyTotal + textFx.holdTotal + 0.82) * 1000);
-        }
-      });
-    } else if (modeIndex === 1) {
-      /* 柠檬与雪人：角色同框，两侧各补一颗小小的心 */
-      triggerGiantCharacters(x, y);
-      setTimeout(function () {
-        if (show.token !== token || !show.busy) return;
-        launchRocket(W * 0.16, H * 0.20, 'heart', 345, 0.80);
-        launchRocket(W * 0.84, H * 0.20, 'heart', 345, 0.80);
-      }, 220);
-    } else {
-      /* 漫天星雨：连发数朵，慢慢落下 */
-      var seq = [
-        { t: 0.00, x: 0.50, y: 0.20, type: 'willow', hue: 42, s: 0.92 },
-        { t: 0.12, x: 0.24, y: 0.24, type: 'peony', hue: 345, s: 0.80 },
-        { t: 0.25, x: 0.76, y: 0.23, type: 'ring', hue: 198, s: 0.80 },
-        { t: 0.42, x: 0.38, y: 0.16, type: 'lemon', hue: 45, s: 0.84 },
-        { t: 0.58, x: 0.62, y: 0.17, type: 'snowman', hue: 205, s: 0.84 },
-        { t: 0.76, x: 0.50, y: 0.12, type: 'sparkle', hue: 48, s: 0.78 },
-        { t: 0.94, x: 0.18, y: 0.27, type: 'double', hue: 300, s: 0.78 },
-        { t: 1.10, x: 0.82, y: 0.27, type: 'willow', hue: 46, s: 0.78 }
-      ];
-      for (var i = 0; i < seq.length; i++) {
-        (function (item) {
-          setTimeout(function () {
-            if (show.token !== token || !show.busy) return;
-            launchRocket(W * item.x, H * item.y, item.type, item.hue, item.s);
-          }, item.t * 1000);
-        })(seq[i]);
+    enqueueTextShow(FINALE_TEXT, x, y, {
+      onStart: function () {
+        setTimeout(function () {
+          if (show.token === token && show.busy) {
+            triggerGiantCharacters(x, y);
+          }
+        }, (textFx.flyTotal + textFx.holdTotal + 0.82) * 1000);
       }
-    }
+    });
 
     if (show.releaseTimer) clearTimeout(show.releaseTimer);
     show.releaseTimer = setTimeout(function () {
       if (show.token === token) releaseShow();
-    }, SHOW_DURATIONS[modeIndex] * 1000);
+    }, BIG_SHOW_DURATION * 1000);
   }
 
   function releaseShow() {
@@ -4152,7 +3518,7 @@
       dom.hud.classList.remove('hide');
       hudHiddenByShow = false;
     }
-    nextAuto = elapsed + 1.2;
+    nextAuto = elapsed + 0.9;
 
     if (typeof maybeShowHint === 'function') maybeShowHint();
     if (typeof refreshControls === 'function') refreshControls();
@@ -4162,226 +3528,27 @@
     if (!unlocked) return;
     if (autoShowPending) return;
     if (anyOverlayOpen()) return;
-    if (isShowRunning() || isTextBusy() || fireballs.length > 0) return;
+    if (isPublicBusy()) return;
     if (t < nextAuto) return;
 
-    nextAuto = t + rand(2.0, 3.9);
-    var x = W * rand(0.14, 0.86);
-    var y = H * rand(0.08, 0.33);
-    launchRocket(x, y, pickTypeFromBag(), null, 0.42);
+    /* 普通烟花多一些：每轮 1~3 朵，间隔也更短；声音会自动压低。 */
+    nextAuto = t + rand(0.80, 1.62);
 
-    if (Math.random() < 0.32) {
-      setTimeout(function () {
-        if (!unlocked || autoShowPending || anyOverlayOpen()) return;
-        if (isShowRunning() || isTextBusy() || fireballs.length > 0) return;
-        if (rockets.length > 5) return;
-        var x2 = W * rand(0.16, 0.84);
-        var y2 = H * rand(0.08, 0.30);
-        launchRocket(x2, y2, 'peony', null, 0.38);
-      }, 170 + Math.random() * 240);
+    var count = 1;
+    var roll = Math.random();
+    if (roll < 0.14) count = 3;
+    else if (roll < 0.48) count = 2;
+
+    for (var i = 0; i < count; i++) {
+      if (rockets.length >= 14) break;
+      var x = W * rand(0.12, 0.88);
+      var y = H * rand(0.07, 0.34);
+      launchRocket(x, y, pickTypeFromBag(), null, 0.32);
     }
   }
 
   /* ============================================================
-     10. 信：打开、逐字打字、点一下展开全文
-     ============================================================ */
-
-  function prepareLetter() {
-    dom.letterTitle.textContent = LETTER.title || '';
-    dom.letterSignText.textContent = LETTER.signoff || '';
-
-    if (LETTER.seal) {
-      dom.letterSeal.hidden = false;
-      dom.letterSeal.textContent = LETTER.seal;
-    } else {
-      dom.letterSeal.hidden = true;
-    }
-
-    dom.letterSign.classList.remove('show');
-    dom.letterBody.innerHTML = '';
-    letterType.plan = [];
-    letterType.cursor = null;
-    letterType.done = false;
-    letterType.active = false;
-    dom.letterSkip.hidden = false;
-    dom.letterPaper.scrollTop = 0;
-
-    for (var i = 0; i < LETTER.paragraphs.length; i++) {
-      var p = document.createElement('p');
-      p.className = 'letter-p';
-      dom.letterBody.appendChild(p);
-      letterType.plan.push({
-        p: p,
-        chars: splitChars(LETTER.paragraphs[i] || ''),
-        pos: 0,
-        started: false
-      });
-    }
-  }
-
-  function scrollLetterCursor() {
-    if (!letterType.cursor) return;
-    var paper = dom.letterPaper;
-    if (paper.scrollHeight <= paper.clientHeight + 2) return;
-    var cr = letterType.cursor.getBoundingClientRect();
-    var pr = paper.getBoundingClientRect();
-    if (cr.bottom > pr.bottom - 24) {
-      paper.scrollTop += (cr.bottom - pr.bottom + 32);
-    }
-  }
-
-  function beginLetterTyping() {
-    letterType.token++;
-    var token = letterType.token;
-    letterType.active = true;
-    letterType.done = false;
-    letterType.timer = setTimeout(function () {
-      if (token !== letterType.token) return;
-      typeLetterParagraph(token, 0);
-    }, 380);
-  }
-
-  function typeLetterParagraph(token, index) {
-    if (token !== letterType.token) return;
-    if (index >= letterType.plan.length) {
-      finishLetterTyping(false);
-      return;
-    }
-
-    var plan = letterType.plan[index];
-    plan.started = true;
-
-    var cursor = document.createElement('span');
-    cursor.className = 'letter-cursor';
-    plan.p.appendChild(cursor);
-    letterType.cursor = cursor;
-
-    function typeChar() {
-      if (token !== letterType.token) return;
-
-      if (plan.pos >= plan.chars.length) {
-        if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
-        letterType.cursor = null;
-        letterType.timer = setTimeout(function () {
-          if (token !== letterType.token) return;
-          typeLetterParagraph(token, index + 1);
-        }, 330);
-        return;
-      }
-
-      var ch = plan.chars[plan.pos++];
-      var span = document.createElement('span');
-      span.className = 'letter-ch';
-      span.textContent = ch;
-      plan.p.insertBefore(span, cursor);
-
-      if (ch.trim() !== '') Sound.typeTick();
-      scrollLetterCursor();
-
-      var wait = TYPE_SPEED + (isPunctuation(ch) ? TYPE_PUNCT_PAUSE : 0);
-      letterType.timer = setTimeout(typeChar, wait);
-    }
-
-    typeChar();
-  }
-
-  function finishLetterTyping(natural) {
-    if (!letterType.active && letterType.done) return;
-
-    letterType.token++;
-    if (letterType.timer) {
-      clearTimeout(letterType.timer);
-      letterType.timer = 0;
-    }
-    if (letterType.cursor && letterType.cursor.parentNode) {
-      letterType.cursor.parentNode.removeChild(letterType.cursor);
-    }
-    letterType.cursor = null;
-
-    for (var i = 0; i < letterType.plan.length; i++) {
-      var plan = letterType.plan[i];
-      while (plan.pos < plan.chars.length) {
-        var span = document.createElement('span');
-        span.className = 'letter-ch no-anim';
-        span.textContent = plan.chars[plan.pos++];
-        plan.p.appendChild(span);
-      }
-    }
-    /* 动画结束后统一回到行内元素：
-       inline-block 会让浏览器把每个字都当成“原子”，中文标点就可能落到行首；
-       行内元素能遵守正常的中文避头尾规则。 */
-    var allChars = dom.letterBody.querySelectorAll('.letter-ch');
-    for (var c = 0; c < allChars.length; c++) {
-      allChars[c].style.display = 'inline';
-      allChars[c].style.animation = 'none';
-      allChars[c].style.opacity = '1';
-      allChars[c].style.transform = 'none';
-    }
-
-    letterType.active = false;
-    letterType.done = true;
-    dom.letterSkip.hidden = true;
-    dom.letterSign.classList.add('show');
-
-    if (dom.letterPaper.scrollHeight > dom.letterPaper.clientHeight + 2) {
-      /* 自然打完时把落款轻轻带进视野；手动展开时不抢阅读位置。 */
-      if (natural) dom.letterPaper.scrollTop = dom.letterPaper.scrollHeight;
-    }
-
-    Sound.letterDone();
-    setTimeout(function () {
-      if (dom.letterLayer.classList.contains('open')) Sound.stamp();
-    }, 360);
-  }
-
-  function openLetter() {
-    if (!unlocked) {
-      showLockedToast();
-      return;
-    }
-    if (dom.letterLayer.classList.contains('open')) return;
-    if (dom.wishLayer.classList.contains('open')) closeWish();
-
-    prepareLetter();
-    dom.letterLayer.classList.add('open');
-    dom.letterLayer.setAttribute('aria-hidden', 'false');
-    dom.letterBtn.classList.remove('has-dot');
-
-    Sound.duck(0.52);
-    Sound.letterOpen(-0.12);
-    vibrate(7);
-    hideHint();
-    beginLetterTyping();
-  }
-
-  function closeLetter() {
-    if (!dom.letterLayer.classList.contains('open')) return;
-
-    letterType.token++;
-    letterType.active = false;
-    if (letterType.timer) {
-      clearTimeout(letterType.timer);
-      letterType.timer = 0;
-    }
-    if (letterType.cursor && letterType.cursor.parentNode) {
-      letterType.cursor.parentNode.removeChild(letterType.cursor);
-    }
-    letterType.cursor = null;
-
-    dom.letterLayer.classList.remove('open');
-    dom.letterLayer.setAttribute('aria-hidden', 'true');
-    Sound.letterClose();
-    if (!dom.wishLayer.classList.contains('open')) Sound.duck(1);
-    flushDeferredResize();
-  }
-
-  function skipLetterTyping() {
-    if (!dom.letterLayer.classList.contains('open')) return;
-    if (letterType.active) finishLetterTyping(false);
-  }
-
-  /* ============================================================
-     11. 愿望：写下 → 飞进烟花筒 → 在天空变成文字
+     10. 愿望：写下 → 飞上天空 → 变成属于你的文字烟花
      ============================================================ */
   var wishComposing = false;
 
@@ -4408,12 +3575,10 @@
       return;
     }
     if (dom.wishLayer.classList.contains('open')) return;
-    if (dom.letterLayer.classList.contains('open')) closeLetter();
 
     dom.wishLayer.classList.add('open');
     dom.wishLayer.setAttribute('aria-hidden', 'false');
     updateWishCount();
-    Sound.duck(0.45);
     hideHint();
 
     setTimeout(function () {
@@ -4427,7 +3592,6 @@
     dom.wishLayer.classList.remove('open');
     dom.wishLayer.setAttribute('aria-hidden', 'true');
     try { dom.wishInput.blur(); } catch (err) {}
-    if (!dom.letterLayer.classList.contains('open')) Sound.duck(1);
     flushDeferredResize();
   }
 
@@ -4442,43 +3606,51 @@
   }
 
   function flyWishPaper(text) {
+    var anchor = textAnchor();
+    var startX = W * 0.5;
+    var startY = H * 0.56;
+    var endX = anchor.x;
+    var endY = anchor.y + H * 0.02;
+    var duration = 900;
+
     var el = document.createElement('div');
     el.className = 'wish-fly';
     el.textContent = formatWishText(text);
-    el.style.left = (W * 0.5) + 'px';
-    el.style.top = (H * 0.43) + 'px';
+    el.style.left = startX + 'px';
+    el.style.top = startY + 'px';
     el.style.opacity = '1';
-    el.style.transform = 'translate(-50%, -50%) scale(1) rotate(-1deg)';
+    el.style.transform = 'translate(-50%, -50%) scale(1) rotate(-2deg)';
     document.body.appendChild(el);
 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        el.style.left = tubeCenterX() + 'px';
-        el.style.top = (groundBaseY() - Math.max(50, H * 0.07)) + 'px';
-        el.style.transform = 'translate(-50%, -50%) scale(0.14) rotate(20deg)';
+        el.style.left = endX + 'px';
+        el.style.top = endY + 'px';
+        el.style.transform = 'translate(-50%, -50%) scale(0.18) rotate(16deg)';
         el.style.opacity = '0';
       });
     });
 
-    /* 一路撒下几粒金粉 */
+    /* 纸飞机（愿望纸）一路向上，留下一条细碎的金色轨迹 */
     var started = performance.now();
     (function trail() {
       if (!el.parentNode) return;
-      var k = (performance.now() - started) / 700;
-      if (k >= 1) return;
-      var x = W * 0.5 + (tubeCenterX() - W * 0.5) * k;
-      var y = H * 0.43 + ((groundBaseY() - Math.max(50, H * 0.07)) - H * 0.43) * k;
+      var k = clamp((performance.now() - started) / duration, 0, 1);
+      if (k > 0.96) return;
+      var e = 1 - Math.pow(1 - k, 2.2);
+      var x = startX + (endX - startX) * e;
+      var y = startY + (endY - startY) * e;
       sparks.push({
         mode: 0,
-        x: x + rand(-8, 8),
-        y: y + rand(-6, 6),
+        x: x + rand(-7, 7),
+        y: y + rand(-5, 5),
         px: x, py: y,
-        vx: rand(-0.4, 0.4),
-        vy: rand(-0.8, -0.2),
+        vx: rand(-0.45, 0.45),
+        vy: rand(-0.8, -0.15),
         life: 1,
         decay: 0.030 + Math.random() * 0.020,
-        size: 1.2 + Math.random() * 2.0,
-        hue: 40 + Math.random() * 12,
+        size: 1.0 + Math.random() * 1.8,
+        hue: 42 + Math.random() * 12,
         sat: 100,
         light: 78 + Math.random() * 16,
         grav: 0.010
@@ -4489,47 +3661,61 @@
     setTimeout(function () {
       if (el.parentNode) el.parentNode.removeChild(el);
       launchWishFirework(text);
-    }, 740);
+    }, duration + 40);
   }
 
   function launchWishFirework(text) {
     wishPending = false;
-    var originX = W * 0.5;
-    var originY = H * 0.30;
 
-    spawnFireball({
-      startX: tubeCenterX(),
-      startY: groundBaseY() - Math.max(50, H * 0.07),
-      endX: originX,
-      endY: originY,
-      dur: 1.85,
-      size: Math.max(26, H * 0.044),
-      onArrive: function () {
-        for (var i = 0; i < 48; i++) {
-          var a = Math.random() * TAU;
-          var sp = 3 + Math.random() * 8;
-          sparks.push({
-            mode: 0,
-            x: originX, y: originY, px: originX, py: originY,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            life: 1,
-            decay: 0.016 + Math.random() * 0.010,
-            size: 2 + Math.random() * 3.5,
-            hue: 38 + Math.random() * 28,
-            sat: 100,
-            light: 66 + Math.random() * 24,
-            grav: 0.020
-          });
-        }
-        finaleFlash = Math.max(finaleFlash, 0.30);
-        Sound.wishArrive();
-        enqueueTextShow(formatWishText(text), originX, originY, { hideHud: true });
-      }
-    });
+    var x = W * 0.5;
+    var y = H * 0.30;
 
-    Sound.launch(panFor(tubeCenterX()), 0.80);
-    tubeEnergy = 1;
+    /* 许愿烟花的第一层：一小圈很轻的暖色星火，然后才是许愿文字 */
+    var ring = 64;
+    for (var i = 0; i < ring; i++) {
+      var ang = (i / ring) * TAU + rand(-0.05, 0.05);
+      var sp = Math.max(1.1, H * 0.0026) * rand(0.65, 1.05);
+      sparks.push({
+        mode: 0,
+        x: x, y: y, px: x, py: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 0.15,
+        life: 1,
+        decay: 0.010 + Math.random() * 0.008,
+        size: Math.max(1.2, H * 0.0028) * rand(0.75, 1.25),
+        hue: 44 + rand(-6, 8),
+        sat: 88 + Math.random() * 12,
+        light: 80 + Math.random() * 15,
+        grav: 0.018,
+        twinkle: Math.random() < 0.36,
+        twSpeed: 9 + Math.random() * 10,
+        twPhase: Math.random() * TAU
+      });
+    }
+    /* 一小把飘得更慢的星尘 */
+    for (var j = 0; j < 24; j++) {
+      var a2 = Math.random() * TAU;
+      var r2 = rand(8, 42) * Math.min(1, H / 800);
+      sparks.push({
+        mode: 0,
+        x: x + Math.cos(a2) * r2,
+        y: y + Math.sin(a2) * r2,
+        px: x, py: y,
+        vx: rand(-0.35, 0.35),
+        vy: rand(-1.2, -0.35),
+        life: 1,
+        decay: 0.016 + Math.random() * 0.012,
+        size: Math.max(1.0, H * 0.0022) * rand(0.6, 1.1),
+        hue: 45 + Math.random() * 12,
+        sat: 65,
+        light: 86 + Math.random() * 12,
+        grav: -0.002
+      });
+    }
+
+    finaleFlash = Math.max(finaleFlash, 0.22);
+    Sound.wishArrive();
+    enqueueTextShow(formatWishText(text), x, y, { hideHud: true });
   }
 
   function submitWish() {
@@ -4538,13 +3724,13 @@
       showLockedToast();
       return;
     }
-    if (isShowRunning() || isTextBusy() || fireballs.length > 0) {
+    if (isShowRunning() || isTextBusy() || fireballs.length > 0 || wishPending) {
       showToast('等这一刻先落定');
       return;
     }
 
-    /* 用户已经主动许愿，就让自动首场退后，不再和纸飞机抢时间。 */
-    if (typeof clearAutoShow === 'function') clearAutoShow();
+    /* 用户已经主动许愿，就让自动大烟花退后，不和纸飞机抢时间。 */
+    clearAutoShow();
 
     var raw = dom.wishInput.value.replace(/\s+/g, ' ').trim();
     var arr = splitChars(raw);
@@ -4558,7 +3744,6 @@
     hideHint();
 
     Sound.wishSend();
-    vibrate(12);
     wishPending = true;
     flyWishPaper(wish);
   }
@@ -4567,7 +3752,6 @@
      12. 界面：开场、倒计时、锁定、按钮与提示
      ============================================================ */
   var KEEP_SCREEN_AWAKE = true; /* 零点前十分钟 / 解锁后，自动申请屏幕常亮 */
-  var letterOpened = false;
   var hintShownOnce = false;
   var hintDelayTimer = 0;
   var prevCount = { d: '', h: '', m: '', s: '' };
@@ -4601,7 +3785,7 @@
     if (!unlocked) {
       var newLabel = total > 0 && total <= 60
         ? '再等一会儿，烟花就要醒了'
-        : '元旦零点 · 烟花和信会醒来';
+        : '元旦零点 · 烟花和愿望会醒来';
       if (dom.lockText.textContent !== newLabel) dom.lockText.textContent = newLabel;
     }
   }
@@ -4609,7 +3793,6 @@
   function applyUnlockedUI() {
     dom.body.classList.remove('is-locked');
     dom.body.classList.add('is-unlocked');
-    if (!letterOpened) dom.letterBtn.classList.add('has-dot');
     refreshControls();
   }
 
@@ -4620,11 +3803,10 @@
 
     if (!unlocked) {
       unlocked = true;
-      autoShowPending = AUTO_IGNITE_ON_UNLOCK;
+      autoShowPending = AUTO_BIG_SHOW_ON_UNLOCK;
       applyUnlockedUI();
       if (entered) {
         Sound.unlockChime();
-        vibrate(16);
       }
       if (autoShowPending) {
         armAutoShow(1100);
@@ -4633,7 +3815,7 @@
       }
     } else {
       /* 测试模式：倒计时归零时只更新抬头，不打断手头的测试。 */
-      if (testMode && AUTO_IGNITE_IN_TEST_MODE && !autoShowPending) {
+      if (testMode && AUTO_BIG_SHOW_IN_TEST_MODE && !autoShowPending) {
         autoShowPending = true;
         armAutoShow(500);
       }
@@ -4664,7 +3846,7 @@
     if (remaining > 0 && remaining <= 60000) {
       showToast('快到了，再等几秒');
     } else {
-      showToast('元旦零点，烟花和信会醒来');
+      showToast('元旦零点，烟花和愿望会醒来');
     }
   }
 
@@ -4720,11 +3902,9 @@
     lastControlBusy = key;
 
     var dim = busy && unlocked;
-    dom.letterBtn.classList.toggle('is-busy', dim);
-    dom.showcaseBtn.classList.toggle('is-busy', dim);
+    dom.bigBtn.classList.toggle('is-busy', dim);
     dom.wishBtn.classList.toggle('is-busy', dim);
-    dom.letterBtn.setAttribute('aria-disabled', busy ? 'true' : 'false');
-    dom.showcaseBtn.setAttribute('aria-disabled', busy ? 'true' : 'false');
+    dom.bigBtn.setAttribute('aria-disabled', busy ? 'true' : 'false');
     dom.wishBtn.setAttribute('aria-disabled', busy ? 'true' : 'false');
   }
 
@@ -4761,7 +3941,6 @@
 
     /* 必须在用户点击的手势里创建 / 恢复 AudioContext。 */
     Sound.start();
-    vibrate(9);
 
     dom.curtain.classList.add('leaving');
     setTimeout(function () {
@@ -4783,22 +3962,17 @@
   }
 
   /* ============================================================
-     模式切换
+     大烟花
      ============================================================ */
-  function cycleMode() {
+  function requestBigFirework() {
     if (!requireUnlocked()) return;
     dismissHint();
     if (isPublicBusy()) {
-      showToast('等这一刻先落定');
+      showToast('等这一幕落完');
       return;
     }
-
-    currentMode = (currentMode + 1) % SHOW_MODES.length;
-    typeBag = [];
-    typeBagMode = -1;
-    Sound.modeChime();
-    showToast('烟花模式 · ' + SHOW_MODES[currentMode].name, 1800);
-    launchShowBall(currentMode, 'mode');
+    Sound.bigChime();
+    startBigShow('button');
   }
 
   /* ============================================================
@@ -4844,74 +4018,29 @@
     }
 
     var pt = getPoint(e);
-
-    if (torchHit(pt.x, pt.y)) {
-      dismissHint();
-      torch.dragging = true;
-      torch.grabDX = torch.x - pt.x;
-      torch.grabDY = torch.y - pt.y;
-      if (canvas.setPointerCapture) {
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      return;
-    }
-
-    if (tubeHit(pt.x, pt.y)) {
-      dismissHint();
-      tryIgniteFuse(false);
-      return;
-    }
-
     var now = performance.now();
-    if (now - lastTapFire > 100 && rockets.length < 8) {
-      lastTapFire = now;
-      dismissHint();
-      launchRandomFireworkAt(pt.x, pt.y, 0.72);
-    }
-  }
-
-  function onPointerMove(e) {
-    if (!torch.dragging) return;
-    var pt = getPoint(e);
-    torch.x = clamp(pt.x + torch.grabDX, W * 0.08, W * 0.94);
-    torch.y = clamp(pt.y + torch.grabDY, H * 0.18, H * 0.94);
-
-    if (!unlocked || isShowRunning() || isTextBusy() || fireballs.length > 0) return;
-    var m = tubeMetrics();
-    var leadX = tubeCenterX() + m.topW * 0.10;
-    var leadY = m.topY - m.tubeH * 0.34;
-    var flameX = torch.x + Math.sin(-torch.angle) * torchHeight() * 1.1;
-    var flameY = torch.y - Math.cos(torch.angle) * torchHeight() * 1.1;
-    var dx = flameX - leadX, dy = flameY - leadY;
-    if (dx * dx + dy * dy < 52 * 52) {
-      tryIgniteFuse(false);
-    }
-  }
-
-  function onPointerUp() {
-    if (!torch.dragging) return;
-    torch.dragging = false;
+    if (now - lastTapFire < 80 || rockets.length >= 12) return;
+    lastTapFire = now;
+    dismissHint();
+    launchRandomFireworkAt(pt.x, pt.y, 0.64);
   }
 
   /* ============================================================
      事件绑定
      ============================================================ */
   function bindEvents() {
+    /* 每次触摸/点击都先把被系统挂起的音频叫醒，再执行后续动作。 */
+    document.addEventListener('pointerdown', function () {
+      Sound.kick();
+    }, { passive: true, capture: true });
+    document.addEventListener('click', function () {
+      Sound.kick();
+    }, { passive: true, capture: true });
+
     dom.curtain.addEventListener('click', enterScene);
     dom.soundBtn.addEventListener('click', onSoundToggle);
 
-    dom.letterBtn.addEventListener('click', function () {
-      if (!requireUnlocked()) return;
-      dismissHint();
-      if (isPublicBusy()) {
-        showToast('等这一刻先落定');
-        return;
-      }
-      letterOpened = true;
-      openLetter();
-    });
-
-    dom.showcaseBtn.addEventListener('click', cycleMode);
+    dom.bigBtn.addEventListener('click', requestBigFirework);
 
     dom.wishBtn.addEventListener('click', function () {
       if (!requireUnlocked()) return;
@@ -4921,17 +4050,6 @@
         return;
       }
       openWish();
-    });
-
-    dom.letterClose.addEventListener('click', function (e) {
-      e.stopPropagation();
-      closeLetter();
-    });
-    dom.letterPaper.addEventListener('click', function () {
-      skipLetterTyping();
-    });
-    dom.letterLayer.addEventListener('click', function (e) {
-      if (e.target === dom.letterLayer) closeLetter();
     });
 
     dom.wishClose.addEventListener('click', function (e) {
@@ -4961,18 +4079,7 @@
       if (!wishComposing) enforceWishLimit();
       else updateWishCount();
     });
-    /* 每个字蹦完之后回到普通行内排版，让中文换行遵循避头尾规则。 */
-    dom.letterBody.addEventListener('animationend', function (e) {
-      if (e.target && e.target.classList &&
-          e.target.classList.contains('letter-ch')) {
-        e.target.style.display = 'inline';
-      }
-    });
-
     canvas.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
 
     canvas.addEventListener('contextmenu', function (e) {
       e.preventDefault();
@@ -4986,7 +4093,6 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (dom.wishLayer.classList.contains('open')) closeWish();
-        else if (dom.letterLayer.classList.contains('open')) closeLetter();
       }
     });
 
@@ -5024,19 +4130,6 @@
     drawStars(elapsed);
     drawMeteors(elapsed, dt);
 
-    updateTorch(dt);
-    updateFuseBurn(dt);
-
-    var targetTubeAlpha = performance.now() < giantUntil ? 0 : 1;
-    tubeAlpha += (targetTubeAlpha - tubeAlpha) * Math.min(1, dt * 6);
-    if (tubeAlpha < 0.004) tubeAlpha = 0;
-    if (tubeAlpha > 0.996) tubeAlpha = 1;
-
-    drawGroundLights(elapsed);
-    drawTube(elapsed);
-    drawFuseBurn();
-    drawTorch(elapsed);
-
     fxCtx.globalCompositeOperation = 'source-over';
     fxCtx.globalAlpha = 1;
     fxCtx.clearRect(0, 0, W, H);
@@ -5065,12 +4158,8 @@
       finaleFlash = 0;
     }
 
-    updateSmoke(dt, elapsed);
-    drawSmoke();
     updateSnow(dt, elapsed);
     drawSnow(elapsed);
-
-    tubeEnergy = Math.max(0, tubeEnergy - dt * 0.32);
 
     /* 自适应清晰度：连续偏慢时，把渲染分辨率从 2 倍屏慢慢降到 1.25 倍。
        清晰度让位给流畅度，只降不升，避免来回抖动。 */
@@ -5098,7 +4187,6 @@
   function init() {
     collectDom();
     setupCanvas();
-    initSprites();
 
     dom.body.classList.toggle('is-test', testMode);
     dom.testBadge.hidden = !testMode;
@@ -5106,7 +4194,6 @@
     if (unlocked) {
       dom.body.classList.remove('is-locked');
       dom.body.classList.add('is-unlocked');
-      if (!letterOpened) dom.letterBtn.classList.add('has-dot');
     } else {
       dom.body.classList.add('is-locked');
       dom.body.classList.remove('is-unlocked');
