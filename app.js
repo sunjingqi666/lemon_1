@@ -179,6 +179,8 @@
   var hintTimer = 0;
   var hintDismissed = false;
   var lastTapFire = 0;
+  var lastTapFireX = 0;
+  var lastTapFireY = 0;
 
   var lastControlBusy = null;
   var wakeLock = null;
@@ -4133,8 +4135,31 @@
 
     var pt = getPoint(e);
     var now = performance.now();
-    if (now - lastTapFire < 80 || rockets.length >= 12) return;
+
+    /* 双击天空：放一场大烟花；单击仍然是普通烟花。
+       第一次点击可能已经放出一颗小烟花，所以双击时天上会多一颗小的，
+       但大烟花会马上接上，不会被拖慢。 */
+    var sinceLast = now - lastTapFire;
+    var isDoubleTap = (sinceLast > 0 && sinceLast < 320 &&
+                       Math.abs(pt.x - lastTapFireX) < 64 &&
+                       Math.abs(pt.y - lastTapFireY) < 64);
     lastTapFire = now;
+    lastTapFireX = pt.x;
+    lastTapFireY = pt.y;
+
+    if (isDoubleTap) {
+      dismissHint();
+      if (isPublicBusy()) {
+        showToast('等这一幕落完');
+        return;
+      }
+      lastTapFire = 0;
+      Sound.bigChime();
+      startBigShow('tap');
+      return;
+    }
+
+    if (sinceLast < 80 || rockets.length >= 12) return;
     dismissHint();
     launchRandomFireworkAt(pt.x, pt.y, 0.64);
   }
