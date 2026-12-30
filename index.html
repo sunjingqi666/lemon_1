@@ -103,6 +103,12 @@ button:focus-visible {
   transition: opacity 0.8s ease 0.5s;
 }
 body.is-entered .topbar { opacity: 1; }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  pointer-events: none;
+}
 .brand {
   font-family: var(--serif);
   font-size: 11px;
@@ -150,6 +156,18 @@ body.is-entered .topbar { opacity: 1; }
 .sound-btn.muted { color: rgba(190, 200, 224, 0.5); }
 .sound-btn.muted .icon-sound { display: none; }
 .sound-btn.muted .icon-mute { display: block; }
+/* 背景音乐单独开关：小一圈的月白圆形，音乐关掉时换成一个带斜杠的音符 */
+.sound-btn.music-btn {
+  width: 34px;
+  height: 34px;
+  color: rgba(255, 231, 187, 0.68);
+  border-color: rgba(255, 226, 176, 0.14);
+}
+.music-btn svg { width: 16px; height: 16px; }
+.music-btn .icon-mute { display: none; }
+.music-btn.music-off { color: rgba(186, 196, 220, 0.46); border-color: rgba(190, 200, 224, 0.12); }
+.music-btn.music-off .icon-sound { display: none; }
+.music-btn.music-off .icon-mute { display: block; }
 .test-badge {
   position: fixed;
   z-index: 7;
@@ -835,17 +853,32 @@ body.is-unlocked .bottom-dock {
 
   <header class="topbar">
     <div class="brand" aria-hidden="true">元旦快乐<span class="brand-sep">•</span>2027</div>
-    <button class="sound-btn" id="soundBtn" type="button" aria-label="关闭声音" aria-pressed="true">
-      <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4.2 9.4 H7.2 L11.6 5.8 V18.2 L7.2 14.6 H4.2 Z"/>
-        <path d="M14.6 9.1 C15.7 9.9 16.3 10.9 16.3 12 C16.3 13.1 15.7 14.1 14.6 14.9"/>
-        <path d="M17.4 6.5 C19.3 8 20.3 9.9 20.3 12 C20.3 14.1 19.3 16 17.4 17.5"/>
-      </svg>
-      <svg class="icon-mute" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4.2 9.4 H7.2 L11.6 5.8 V18.2 L7.2 14.6 H4.2 Z"/>
-        <path d="M15.2 9.4 L20.2 14.4 M20.2 9.4 L15.2 14.4"/>
-      </svg>
-    </button>
+    <div class="topbar-actions">
+      <button class="sound-btn music-btn" id="musicBtn" type="button" aria-label="关闭背景音乐" aria-pressed="true">
+        <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9.4 17.6 V6.2 L18 4.4 V15.8"/>
+          <ellipse cx="7.4" cy="17.8" rx="2.6" ry="2.1"/>
+          <ellipse cx="16" cy="16" rx="2.6" ry="2.1"/>
+        </svg>
+        <svg class="icon-mute" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9.4 17.6 V6.2 L18 4.4 V15.8"/>
+          <ellipse cx="7.4" cy="17.8" rx="2.6" ry="2.1"/>
+          <ellipse cx="16" cy="16" rx="2.6" ry="2.1"/>
+          <path d="M4.2 4.2 L20 20"/>
+        </svg>
+      </button>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="关闭声音" aria-pressed="true">
+        <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.2 9.4 H7.2 L11.6 5.8 V18.2 L7.2 14.6 H4.2 Z"/>
+          <path d="M14.6 9.1 C15.7 9.9 16.3 10.9 16.3 12 C16.3 13.1 15.7 14.1 14.6 14.9"/>
+          <path d="M17.4 6.5 C19.3 8 20.3 9.9 20.3 12 C20.3 14.1 19.3 16 17.4 17.5"/>
+        </svg>
+        <svg class="icon-mute" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.2 9.4 H7.2 L11.6 5.8 V18.2 L7.2 14.6 H4.2 Z"/>
+          <path d="M15.2 9.4 L20.2 14.4 M20.2 9.4 L15.2 14.4"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <div class="test-badge" id="testBadge" hidden>测试模式 · 已解锁</div>
@@ -1144,12 +1177,14 @@ body.is-unlocked .bottom-dock {
     var crackleBuf = null;
     var started = false;
     var muted = false;
+    var musicMuted = false;
     var customAudio = null;
     var customFailed = false;
     var synthesizing = false;
     var synthTimer = 0;
 
     var STORAGE_KEY = 'snowman_newyear_muted_v1';
+    var MUSIC_STORAGE_KEY = 'snowman_newyear_music_v1';
     var BPM = 66;
     var BEAT = 60 / BPM;
     var BGM = { nextBarTime: 0, bar: 0, loop: 0, ready: false };
@@ -1158,6 +1193,11 @@ body.is-unlocked .bottom-dock {
       muted = (window.localStorage.getItem(STORAGE_KEY) === '1');
     } catch (err) {
       muted = false;
+    }
+    try {
+      musicMuted = (window.localStorage.getItem(MUSIC_STORAGE_KEY) === '1');
+    } catch (err) {
+      musicMuted = false;
     }
 
     function midi(n) {
@@ -1533,7 +1573,7 @@ body.is-unlocked .bottom-dock {
     }
 
     function scheduleSynthAhead() {
-      if (!ctx || !started || muted) return;
+      if (!ctx || !started || muted || musicMuted) return;
       if (ctx.state !== 'running') return;
       try {
         if (!BGM.ready) {
@@ -1562,15 +1602,52 @@ body.is-unlocked .bottom-dock {
     }
 
     function startSynth() {
-      if (!ctx || synthesizing) return;
+      if (!ctx || synthesizing || muted || musicMuted) return;
       synthesizing = true;
       BGM.ready = false;
       scheduleSynthAhead();
       synthTimer = window.setInterval(scheduleSynthAhead, 150);
     }
 
+    function stopSynth() {
+      if (synthTimer) {
+        window.clearInterval(synthTimer);
+        synthTimer = 0;
+      }
+      synthesizing = false;
+      BGM.ready = false;
+    }
+
+    /* 只关 / 开背景音乐：弹一下音乐总线，不碰总开关，也不影响烟花音效。 */
+    function applyMusicMute() {
+      if (musicBus) {
+        try {
+          musicBus.gain.cancelScheduledValues(ctx.currentTime);
+          musicBus.gain.setTargetAtTime(musicMuted ? 0 : MUSIC_VOLUME, ctx.currentTime, 0.08);
+        } catch (err) {
+          musicBus.gain.value = musicMuted ? 0 : MUSIC_VOLUME;
+        }
+      }
+      if (musicMuted) {
+        stopSynth();
+        if (customAudio) {
+          try { customAudio.pause(); } catch (err) {}
+        }
+      } else if (!muted) {
+        if (customAudio && CUSTOM_BGM_URL && !customFailed) {
+          try {
+            var p = customAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (err) {}
+        } else if (!synthesizing) {
+          startSynth();
+        }
+      }
+    }
+
     function startMusic() {
       if (!ctx || muted) return;
+      if (musicMuted) return;
       if (CUSTOM_BGM_URL && !customFailed) {
         try {
           if (!customAudio) {
@@ -1622,7 +1699,7 @@ body.is-unlocked .bottom-dock {
       }
       if (!muted) {
         fadeMaster(1, 0.30);
-        startMusic();
+        if (!musicMuted) startMusic();
       } else {
         master.gain.value = 0;
       }
@@ -1638,7 +1715,7 @@ body.is-unlocked .bottom-dock {
           if (p && p.catch) p.catch(function () {});
         } catch (err) {}
       }
-      if (muted) return;
+      if (muted || musicMuted) return;
       if (CUSTOM_BGM_URL && !customFailed && customAudio) {
         if (customAudio.paused) {
           try {
@@ -1675,10 +1752,20 @@ body.is-unlocked .bottom-dock {
             if (p && p.catch) p.catch(function () {});
           } catch (err) {}
           fadeMaster(1, 0.22);
-          startMusic();
+          if (!musicMuted) startMusic();
         }
       }
       return muted;
+    }
+
+    /* 背景音乐单独开关；不影响其它音效，也不受系统静音开关影响。 */
+    function setMusicMuted(value) {
+      musicMuted = !!value;
+      try {
+        window.localStorage.setItem(MUSIC_STORAGE_KEY, musicMuted ? '1' : '0');
+      } catch (err) {}
+      applyMusicMute();
+      return musicMuted;
     }
 
     document.addEventListener('visibilitychange', function () {
@@ -1689,7 +1776,7 @@ body.is-unlocked .bottom-dock {
     window.setInterval(function () {
       if (!started || muted || document.hidden) return;
       if (ctx && ctx.state !== 'running') kick();
-      else if (CUSTOM_BGM_URL && !customFailed && customAudio && customAudio.paused) kick();
+      else if (!musicMuted && CUSTOM_BGM_URL && !customFailed && customAudio && customAudio.paused) kick();
     }, 1800);
 
     /* ---------------- 对外音效 ---------------- */
@@ -1818,10 +1905,12 @@ body.is-unlocked .bottom-dock {
     return {
       supported: function () { return supported; },
       isMuted: function () { return muted; },
+      isMusicMuted: function () { return musicMuted; },
       isStarted: function () { return started; },
       start: start,
       kick: kick,
       setMuted: setMuted,
+      setMusicMuted: setMusicMuted,
       launch: launch,
       explode: explode,
       wishSend: wishSend,
@@ -1843,6 +1932,7 @@ body.is-unlocked .bottom-dock {
     dom.curtain = document.getElementById('curtain');
     dom.enterBtn = document.getElementById('enterBtn');
     dom.soundBtn = document.getElementById('soundBtn');
+    dom.musicBtn = document.getElementById('musicBtn');
     dom.testBadge = document.getElementById('testBadge');
     dom.hud = document.getElementById('hud');
     dom.eyebrow = document.getElementById('eyebrow');
@@ -4963,6 +5053,12 @@ body.is-unlocked .bottom-dock {
     dom.soundBtn.classList.toggle('muted', muted);
     dom.soundBtn.setAttribute('aria-label', muted ? '开启声音' : '关闭声音');
     dom.soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    if (dom.musicBtn) {
+      var musicOff = Sound.isMusicMuted();
+      dom.musicBtn.classList.toggle('music-off', musicOff);
+      dom.musicBtn.setAttribute('aria-label', musicOff ? '开启背景音乐' : '关闭背景音乐');
+      dom.musicBtn.setAttribute('aria-pressed', musicOff ? 'false' : 'true');
+    }
   }
 
   function onSoundToggle() {
@@ -4975,6 +5071,17 @@ body.is-unlocked .bottom-dock {
     updateSoundButton();
     if (!muted) Sound.uiTick();
     showToast(muted ? '已静音' : '声音已开启', 1400);
+  }
+
+  function onMusicToggle() {
+    if (!Sound.supported()) {
+      showToast('这个浏览器暂时不支持声音');
+      return;
+    }
+    if (!Sound.isStarted()) Sound.start();
+    var off = Sound.setMusicMuted(!Sound.isMusicMuted());
+    updateSoundButton();
+    showToast(off ? '背景音乐已关闭' : '背景音乐已开启', 1400);
   }
 
   /* ============================================================
@@ -5108,6 +5215,7 @@ body.is-unlocked .bottom-dock {
 
     dom.curtain.addEventListener('click', enterScene);
     dom.soundBtn.addEventListener('click', onSoundToggle);
+    if (dom.musicBtn) dom.musicBtn.addEventListener('click', onMusicToggle);
 
     dom.bigBtn.addEventListener('click', requestBigFirework);
 
